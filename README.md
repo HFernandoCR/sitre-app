@@ -22,24 +22,31 @@ Los pasos van en este orden.
    psql -U postgres -c "CREATE DATABASE sitre OWNER sitre_app;"
    ```
 
-2. **Cargar el esquema y los datos de prueba** con codificación UTF-8.
+2. **Cargar el esquema y los datos de prueba** con codificación UTF-8. El orden importa: `sitre_datos_prueba_c4.sql` solo actualiza contraseñas y estatus de usuarios que ya existen (usa los `id_usuario` 5, 6 y 7), así que sobre una base sin datos no hace nada.
+
+   1. `setup/sitre_esquema_postgresql16.sql`: tablas, tipos enumerados e índices.
+   2. Datos de prueba, a elegir uno: `setup/sitre_datos_prueba.sql` (básicos) o `setup/sitre_datos_prueba_ampliados.sql` (incluye los básicos y agrega más registros).
+   3. `setup/sitre_datos_prueba_c4.sql`: deja contraseñas conocidas para iniciar sesión.
 
    PowerShell:
 
    ```
    $env:PGCLIENTENCODING = "UTF8"
-   psql -U sitre_app -d sitre -f <script-del-esquema>.sql
+   psql -U sitre_app -d sitre -f setup/sitre_esquema_postgresql16.sql
+   psql -U sitre_app -d sitre -f setup/sitre_datos_prueba.sql
    psql -U sitre_app -d sitre -f setup/sitre_datos_prueba_c4.sql
    ```
 
    Bash:
 
    ```
-   PGCLIENTENCODING=UTF8 psql -U sitre_app -d sitre -f <script-del-esquema>.sql
-   PGCLIENTENCODING=UTF8 psql -U sitre_app -d sitre -f setup/sitre_datos_prueba_c4.sql
+   export PGCLIENTENCODING=UTF8
+   psql -U sitre_app -d sitre -f setup/sitre_esquema_postgresql16.sql
+   psql -U sitre_app -d sitre -f setup/sitre_datos_prueba.sql
+   psql -U sitre_app -d sitre -f setup/sitre_datos_prueba_c4.sql
    ```
 
-   `setup/sitre_datos_prueba_c4.sql` solo actualiza contraseñas de usuarios que ya existen, así que el esquema y sus datos iniciales deben cargarse antes.
+   Los scripts de datos se pueden ejecutar más de una vez sin duplicar registros.
 
 3. **Copiar el driver de PostgreSQL** (`postgresql-42.x.jar`) a `<PAYARA_HOME>/glassfish/domains/domain1/lib` y reiniciar el dominio:
 
