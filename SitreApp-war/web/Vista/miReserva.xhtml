@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="titulo">SITRE - Mi reserva</ui:define>
+
+        <ui:define name="contenido">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('ESTUDIANTE')}"/>
+            </f:metadata>
+
+            <h:form id="formReserva">
+                <h2>Mi reserva</h2>
+
+                <!-- Sin reserva activa ni confirmada -->
+                <ui:fragment rendered="#{admReservas.reservaActual == null}">
+                    <p class="ui-widget">No tienes ninguna reserva activa o confirmada.</p>
+                    <p:button value="Ver banco de proyectos"
+                              outcome="/Vista/proyectos"
+                              icon="pi pi-search"/>
+                </ui:fragment>
+
+                <!-- Con reserva -->
+                <ui:fragment rendered="#{admReservas.reservaActual != null}">
+                    <p:panelGrid columns="2" style="margin-bottom:16px">
+                        <h:outputText value="Folio:"/>
+                        <h:outputText value="#{admReservas.folio}" style="font-weight:bold"/>
+
+                        <h:outputText value="Proyecto:"/>
+                        <h:outputText value="#{admReservas.reservaActual.idProyecto.titulo}"/>
+
+                        <h:outputText value="Organización:"/>
+                        <h:outputText value="#{admReservas.reservaActual.idProyecto.idOrganizacion.nombre}"/>
+
+                        <h:outputText value="Estatus:"/>
+                        <h:outputText value="#{admReservas.reservaActual.estatus}"
+                                      style="font-weight:bold"/>
+
+                        <h:outputText value="Fecha de reserva:"/>
+                        <h:outputText value="#{admReservas.reservaActual.fechaReserva}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                        </h:outputText>
+
+                        <h:outputText value="Vence:"/>
+                        <h:outputText value="#{admReservas.reservaActual.fechaVencimiento}"
+                                      rendered="#{admReservas.reservaActual.estatus == 'ACTIVA'}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                        </h:outputText>
+                        <h:outputText value="—"
+                                      rendered="#{admReservas.reservaActual.estatus != 'ACTIVA'}"/>
+
+                        <h:outputText value="Fecha de confirmación:"
+                                      rendered="#{admReservas.reservaActual.estatus == 'CONFIRMADA'}"/>
+                        <h:outputText value="#{admReservas.reservaActual.fechaAutorizacion}"
+                                      rendered="#{admReservas.reservaActual.estatus == 'CONFIRMADA'}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/>
+                        </h:outputText>
+                    </p:panelGrid>
+
+                    <!-- Botones solo cuando la reserva está ACTIVA -->
+                    <ui:fragment rendered="#{admReservas.reservaActual.estatus == 'ACTIVA'}">
+                        <!-- Cancelar: sin confirmDialog, solo un aviso de consecuencias -->
+                        <p:commandButton value="Cancelar reserva"
+                                         icon="pi pi-times"
+                                         styleClass="ui-button-danger"
+                                         actionListener="#{admReservas.cancelar}"
+                                         update="formReserva :mensajes"
+                                         onclick="return confirm('¿Cancelar la reserva? El cupo quedará libre.')"/>
+
+                        <!-- Confirmar: requiere confirmación explícita antes de ejecutar -->
+                        <p:commandButton value="Confirmar reserva"
+                                         icon="pi pi-check"
+                                         styleClass="ui-button-success"
+                                         oncomplete="PF('cdConfirmar').show()"
+                                         update=""
+                                         style="margin-left:8px"/>
+
+                        <p:confirmDialog id="cdConfirmar"
+                                         widgetVar="cdConfirmar"
+                                         message="Al confirmar no podrás cancelar ni reservar otro proyecto. ¿Deseas continuar?"
+                                         header="Confirmar participación"
+                                         severity="warn"
+                                         closable="true">
+                            <p:commandButton value="Sí, confirmar"
+                                             icon="pi pi-check"
+                                             styleClass="ui-button-success"
+                                             actionListener="#{admReservas.confirmar}"
+                                             update="formReserva :mensajes"
+                                             oncomplete="PF('cdConfirmar').hide()"/>
+                            <p:commandButton value="Cancelar"
+                                             type="button"
+                                             styleClass="ui-button-secondary"
+                                             onclick="PF('cdConfirmar').hide()"
+                                             style="margin-left:8px"/>
+                        </p:confirmDialog>
+                    </ui:fragment>
+
+                    <!-- Aviso cuando ya está CONFIRMADA -->
+                    <ui:fragment rendered="#{admReservas.reservaActual.estatus == 'CONFIRMADA'}">
+                        <h:panelGroup layout="block"
+                                      style="background:#dff0d8;border:1px solid #d6e9c6;border-radius:4px;padding:10px;color:#3c763d;margin-top:8px">
+                            <h:outputText value="Tu reserva está confirmada. Espera las instrucciones de coordinación."/>
+                        </h:panelGroup>
+                    </ui:fragment>
+
+                </ui:fragment>
+            </h:form>
+        </ui:define>
+
+    </ui:composition>
+</html>

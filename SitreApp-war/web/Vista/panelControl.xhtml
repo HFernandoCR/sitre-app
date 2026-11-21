@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="titulo">SITRE - Panel de control</ui:define>
+
+        <ui:define name="contenido">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('ADMINISTRADOR')}"/>
+            </f:metadata>
+
+            <h:form id="formPanel">
+                <h2>Panel de control</h2>
+
+                <!-- Tarjetas de estadísticas -->
+                <p:panelGrid columns="4" style="width:100%; margin-bottom:20px"
+                             contentStyleClass="ui-g">
+                    <p:panel header="Disponibles" style="text-align:center">
+                        <h:outputText value="#{admPanelControl.totalDisponibles}"
+                                      style="font-size:2em; font-weight:bold; color:#4caf50"/>
+                    </p:panel>
+                    <p:panel header="Reservados" style="text-align:center">
+                        <h:outputText value="#{admPanelControl.totalReservados}"
+                                      style="font-size:2em; font-weight:bold; color:#ff9800"/>
+                    </p:panel>
+                    <p:panel header="Sin cupo" style="text-align:center">
+                        <h:outputText value="#{admPanelControl.totalSinCupo}"
+                                      style="font-size:2em; font-weight:bold; color:#f44336"/>
+                    </p:panel>
+                    <p:panel header="Retirados" style="text-align:center">
+                        <h:outputText value="#{admPanelControl.totalRetirados}"
+                                      style="font-size:2em; font-weight:bold; color:#9e9e9e"/>
+                    </p:panel>
+                </p:panelGrid>
+
+                <!-- Aviso de CONFIRMADAS que quedan tras retirar un proyecto -->
+                <h:panelGroup layout="block"
+                              rendered="#{admPanelControl.avisoRetiro != null}"
+                              style="background:#fcf8e3;border:1px solid #faebcc;border-radius:4px;padding:10px;color:#8a6d3b;margin-bottom:12px">
+                    <h:outputText value="#{admPanelControl.avisoRetiro}"/>
+                </h:panelGroup>
+
+                <!-- Tabla de proyectos con postulantes -->
+                <h3>Proyectos</h3>
+                <p:dataTable value="#{admPanelControl.proyectos}" var="proy"
+                             paginator="true" rows="10"
+                             style="width:100%; margin-bottom:24px"
+                             tableStyle="table-layout:fixed; width:100%"
+                             emptyMessage="No hay proyectos registrados.">
+
+                    <p:column headerText="Título" width="28%">
+                        <h:outputText value="#{proy.titulo}"
+                                      style="word-break:break-word"/>
+                    </p:column>
+                    <p:column headerText="Organización" width="20%">
+                        <h:outputText value="#{proy.idOrganizacion.nombre}"
+                                      style="word-break:break-word"/>
+                    </p:column>
+                    <p:column headerText="Estado" width="12%">
+                        <h:outputText value="#{proy.estado}"/>
+                    </p:column>
+                    <p:column headerText="Cupos disp." width="10%" style="text-align:center">
+                        <h:outputText value="#{proy.cuposDisponibles}"/>
+                    </p:column>
+                    <p:column headerText="Postulantes" width="12%" style="text-align:center">
+                        <h:outputText value="#{admPanelControl.postulantes[proy.idProyecto]}"/>
+                    </p:column>
+                    <p:column headerText="Acción" width="18%" style="text-align:center">
+                        <p:commandButton value="Retirar"
+                                         icon="pi pi-ban"
+                                         styleClass="ui-button-warning"
+                                         rendered="#{proy.estado != 'RETIRADO'}"
+                                         actionListener="#{admPanelControl.prepararRetirar(proy)}"
+                                         process="@this"
+                                         update="formPanel"
+                                         oncomplete="PF('cdRetirar').show()"/>
+                        <h:outputText value="Retirado"
+                                      rendered="#{proy.estado == 'RETIRADO'}"
+                                      style="color:#9e9e9e"/>
+                    </p:column>
+                </p:dataTable>
+
+                <!-- Tabla de reservas activas y confirmadas -->
+                <h3>Reservas activas y confirmadas</h3>
+                <p:dataTable value="#{admPanelControl.reservas}" var="res"
+                             paginator="true" rows="10"
+                             style="width:100%"
+                             tableStyle="table-layout:fixed; width:100%"
+                             emptyMessage="No hay reservas activas ni confirmadas.">
+
+                    <p:column headerText="Estudiante" width="20%">
+                        <h:outputText value="#{res.idEstudiante.nombre}"
+                                      style="word-break:break-word"/>
+                    </p:column>
+                    <p:column headerText="Proyecto" width="24%">
+                        <h:outputText value="#{res.idProyecto.titulo}"
+                                      style="word-break:break-word"/>
+                    </p:column>
+                    <p:column headerText="Estatus" width="10%">
+                        <h:outputText value="#{res.estatus}"/>
+                    </p:column>
+                    <p:column headerText="Vence" width="13%">
+                        <h:outputText value="#{res.fechaVencimiento}"
+                                      rendered="#{res.estatus == 'ACTIVA'}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/>
+                        </h:outputText>
+                        <h:outputText value="Confirmada"
+                                      rendered="#{res.estatus == 'CONFIRMADA'}"
+                                      style="color:#4caf50"/>
+                    </p:column>
+                    <p:column headerText="Acciones" width="33%" style="text-align:center">
+                        <!-- Cancelar: solo para ACTIVA -->
+                        <p:commandButton value="Cancelar"
+                                         icon="pi pi-times"
+                                         styleClass="ui-button-danger"
+                                         rendered="#{res.estatus == 'ACTIVA'}"
+                                         actionListener="#{admPanelControl.prepararCancelar(res)}"
+                                         process="@this"
+                                         update="formPanel"
+                                         oncomplete="PF('cdCancelar').show()"
+                                         style="margin-right:4px"/>
+                        <!-- Liberar: solo para CONFIRMADA -->
+                        <p:commandButton value="Liberar"
+                                         icon="pi pi-unlock"
+                                         styleClass="ui-button-warning"
+                                         rendered="#{res.estatus == 'CONFIRMADA'}"
+                                         actionListener="#{admPanelControl.prepararLiberar(res)}"
+                                         process="@this"
+                                         update="formPanel"
+                                         oncomplete="PF('cdLiberar').show()"
+                                         style="margin-right:4px"/>
+                        <!-- Reasignar: para ACTIVA o CONFIRMADA -->
+                        <p:commandButton value="Reasignar"
+                                         icon="pi pi-arrow-right-arrow-left"
+                                         styleClass="ui-button-secondary"
+                                         actionListener="#{admPanelControl.prepararReasignar(res)}"
+                                         process="@this"
+                                         update="formPanel"
+                                         oncomplete="PF('dlgReasignar').show()"
+                                         style="margin-right:4px"/>
+                        <!-- Retirar proyecto desde la fila de reserva -->
+                        <p:commandButton value="Retirar proy."
+                                         icon="pi pi-ban"
+                                         styleClass="ui-button-warning"
+                                         rendered="#{res.idProyecto.estado != 'RETIRADO'}"
+                                         actionListener="#{admPanelControl.prepararRetirar(res.idProyecto)}"
+                                         process="@this"
+                                         update="formPanel"
+                                         oncomplete="PF('cdRetirar').show()"/>
+                    </p:column>
+                </p:dataTable>
+
+                <!-- === Dialogs de confirmación === -->
+
+                <!-- Cancelar reserva -->
+                <p:confirmDialog widgetVar="cdCancelar"
+                                 header="Cancelar reserva"
+                                 message="¿Cancelar la reserva? El cupo quedará libre y el estudiante recibirá una notificación."
+                                 severity="warn"
+                                 modal="true"
+                                 closable="true">
+                    <p:commandButton value="Sí, cancelar"
+                                     icon="pi pi-check"
+                                     styleClass="ui-button-danger"
+                                     actionListener="#{admPanelControl.cancelarAdmin}"
+                                     update="formPanel :mensajes"
+                                     oncomplete="PF('cdCancelar').hide()"/>
+                    <p:commandButton value="No"
+                                     type="button"
+                                     styleClass="ui-button-secondary"
+                                     onclick="PF('cdCancelar').hide()"
+                                     style="margin-left:8px"/>
+                </p:confirmDialog>
+
+                <!-- Liberar reserva confirmada -->
+                <p:confirmDialog widgetVar="cdLiberar"
+                                 header="Liberar reserva confirmada"
+                                 message="¿Liberar la reserva? El estudiante podrá volver a reservar un proyecto."
+                                 severity="warn"
+                                 modal="true"
+                                 closable="true">
+                    <p:commandButton value="Sí, liberar"
+                                     icon="pi pi-check"
+                                     styleClass="ui-button-warning"
+                                     actionListener="#{admPanelControl.liberar}"
+                                     update="formPanel :mensajes"
+                                     oncomplete="PF('cdLiberar').hide()"/>
+                    <p:commandButton value="No"
+                                     type="button"
+                                     styleClass="ui-button-secondary"
+                                     onclick="PF('cdLiberar').hide()"
+                                     style="margin-left:8px"/>
+                </p:confirmDialog>
+
+                <!-- Retirar proyecto -->
+                <p:confirmDialog widgetVar="cdRetirar"
+                                 header="Retirar proyecto"
+                                 message="¿Retirar el proyecto? Las reservas ACTIVAS se cancelarán. Las CONFIRMADAS permanecen y deberás liberarlas manualmente."
+                                 severity="alert"
+                                 modal="true"
+                                 closable="true">
+                    <p:commandButton value="Sí, retirar"
+                                     icon="pi pi-check"
+                                     styleClass="ui-button-danger"
+                                     actionListener="#{admPanelControl.retirar}"
+                                     update="formPanel :mensajes"
+                                     oncomplete="PF('cdRetirar').hide()"/>
+                    <p:commandButton value="No"
+                                     type="button"
+                                     styleClass="ui-button-secondary"
+                                     onclick="PF('cdRetirar').hide()"
+                                     style="margin-left:8px"/>
+                </p:confirmDialog>
+
+            </h:form>
+
+            <!-- Dialog de reasignación (formulario propio para evitar conflictos de validación) -->
+            <h:form id="formReasignar">
+                <p:dialog widgetVar="dlgReasignar"
+                          header="Reasignar reserva"
+                          modal="true"
+                          closable="true"
+                          style="width:420px">
+                    <p:outputLabel for="proyectoDestino" value="Proyecto destino:"/>
+                    <p:selectOneMenu id="proyectoDestino"
+                                     value="#{admPanelControl.idProyectoDestino}"
+                                     required="true"
+                                     requiredMessage="Selecciona un proyecto destino."
+                                     style="width:100%; margin-top:8px; margin-bottom:16px">
+                        <f:selectItem itemValue="#{null}"
+                                      itemLabel="-- Selecciona un proyecto --"
+                                      noSelectionOption="true"/>
+                        <f:selectItems value="#{admPanelControl.proyectosParaReasignar}"
+                                       var="pd"
+                                       itemValue="#{pd.idProyecto}"
+                                       itemLabel="#{pd.titulo} (#{pd.cuposDisponibles} cupo(s))"/>
+                    </p:selectOneMenu>
+
+                    <p:commandButton value="Confirmar reasignación"
+                                     icon="pi pi-check"
+                                     styleClass="ui-button-success"
+                                     actionListener="#{admPanelControl.reasignar}"
+                                     update="formPanel formReasignar :mensajes"
+                                     oncomplete="if(!args.validationFailed) PF('dlgReasignar').hide()"/>
+                    <p:commandButton value="Cancelar"
+                                     type="button"
+                                     styleClass="ui-button-secondary"
+                                     onclick="PF('dlgReasignar').hide()"
+                                     style="margin-left:8px"/>
+                </p:dialog>
+            </h:form>
+
+        </ui:define>
+
+    </ui:composition>
+</html>

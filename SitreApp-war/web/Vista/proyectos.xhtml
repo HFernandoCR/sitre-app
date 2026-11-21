@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="titulo">SITRE - Banco de proyectos</ui:define>
+
+        <ui:define name="contenido">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('ESTUDIANTE','ADMINISTRADOR','COORDINADOR')}"/>
+            </f:metadata>
+
+            <h:form id="formBanco">
+                <h2>Banco de proyectos</h2>
+
+                <p:dataTable id="tablaProyectos"
+                             value="#{admProyectos.proyectos}" var="p"
+                             paginator="true" rows="10"
+                             emptyMessage="No hay proyectos disponibles."
+                             filterEvent="keyup"
+                             style="width:100%"
+                             tableStyle="table-layout:fixed; width:100%">
+
+                    <p:column headerText="Título"
+                              sortBy="#{p.titulo}"
+                              filterBy="#{p.titulo}"
+                              filterMatchMode="contains"
+                              width="22%">
+                        <h:outputText value="#{p.titulo}" style="word-break:break-word"/>
+                    </p:column>
+
+                    <p:column headerText="Organización"
+                              sortBy="#{p.idOrganizacion.nombre}"
+                              filterBy="#{p.idOrganizacion.nombre}"
+                              filterMatchMode="contains"
+                              width="18%">
+                        <h:outputText value="#{p.idOrganizacion.nombre}" style="word-break:break-word"/>
+                    </p:column>
+
+                    <p:column headerText="Área"
+                              sortBy="#{p.area}"
+                              filterBy="#{p.area}"
+                              filterMatchMode="contains"
+                              width="15%">
+                        <h:outputText value="#{p.area}" style="word-break:break-word"/>
+                    </p:column>
+
+                    <p:column headerText="Perfil requerido" width="20%">
+                        <h:outputText value="#{p.perfilRequerido}" style="word-break:break-word"/>
+                    </p:column>
+
+                    <p:column headerText="Cupos disp." style="text-align:center" width="8%">
+                        <h:outputText value="#{p.cuposDisponibles}"/>
+                    </p:column>
+
+                    <p:column headerText="Estado" sortBy="#{p.estado}" width="10%">
+                        <h:outputText value="#{p.estado}"/>
+                    </p:column>
+
+                    <p:column headerText="" width="7%">
+                        <p:commandButton value="Ver detalle"
+                                         icon="pi pi-search"
+                                         actionListener="#{admProyectos.seleccionar(p)}"
+                                         update=":formDetalle"
+                                         oncomplete="PF('dlgDetalle').show()"/>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+
+            <!-- Dialog de detalle -->
+            <h:form id="formDetalle">
+                <p:dialog header="Detalle del proyecto"
+                          widgetVar="dlgDetalle"
+                          modal="true" resizable="false" width="650"
+                          dynamic="true">
+
+                    <ui:fragment rendered="#{admProyectos.proyectoSeleccionado != null}">
+                        <p:panelGrid columns="2" style="width:100%">
+                            <h:outputText value="Título:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.titulo}"/>
+
+                            <h:outputText value="Organización:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.idOrganizacion.nombre}"/>
+
+                            <h:outputText value="Área:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.area}"/>
+
+                            <h:outputText value="Descripción:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.descripcion}"/>
+
+                            <h:outputText value="Objetivos:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.objetivos}"/>
+
+                            <h:outputText value="Perfil requerido:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.perfilRequerido}"/>
+
+                            <h:outputText value="Asesor externo:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.asesorExterno}"/>
+
+                            <h:outputText value="Correo del asesor:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.correoAsesorExterno}"/>
+
+                            <h:outputText value="Cupos disponibles:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.cuposDisponibles} de #{admProyectos.proyectoSeleccionado.cuposTotales}"/>
+
+                            <h:outputText value="Estado:"/>
+                            <h:outputText value="#{admProyectos.proyectoSeleccionado.estado}"/>
+                        </p:panelGrid>
+
+                        <!-- Botón Reservar: visible solo para estudiantes con elegibilidad aprobada y cupos disponibles.
+                             ajax="false" porque en caso de éxito navega a miReserva.xhtml;
+                             en caso de error recarga el banco con el mensaje en el growl. -->
+                        <p:commandButton value="Reservar este proyecto"
+                                         rendered="#{admSesion.esRol('ESTUDIANTE') and admSesion.estudiante.estatusElegibilidad == 'APROBADO' and admProyectos.proyectoSeleccionado.cuposDisponibles gt 0}"
+                                         action="#{admReservas.reservar(admProyectos.proyectoSeleccionado.idProyecto)}"
+                                         ajax="false"
+                                         style="margin-top:10px"/>
+
+                        <p:commandButton value="Cerrar"
+                                         onclick="PF('dlgDetalle').hide()"
+                                         type="button"
+                                         styleClass="ui-button-secondary"
+                                         style="margin-top:10px; margin-left:8px"/>
+                    </ui:fragment>
+                </p:dialog>
+            </h:form>
+
+        </ui:define>
+
+    </ui:composition>
+</html>

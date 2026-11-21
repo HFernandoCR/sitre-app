@@ -1,0 +1,101 @@
+body {
+    font-family: Verdana, Arial, Tahoma, sans-serif;
+    font-size: 13px;
+    margin: 10px;
+}
+
+.top {
+    background-color: #3d6ea8;
+    color: #ffffff;
+    text-align: center;
+    padding: 8px;
+}
+
+.center_content {
+    background-color: #dcdcdc;
+    padding: 10px;
+}
+
+.bottom {
+    background-color: #c9ddee;
+    text-align: center;
+    padding: 6px;
+}
+
+.login {
+    border-collapse: collapse;
+    background-color: #e6e6e6;
+}
+
+.login td {
+    border: 1px solid #ffffff;
+    padding: 6px;
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 8px 12px;
+}
+
+.logo {
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.menu {
+    display: flex;
+    gap: 1rem;
+}
+
+.menu a {
+    color: #ffffff;
+    text-decoration: none;
+    padding: 2px 6px;
+}
+
+.menu a:hover {
+    text-decoration: underline;
+}
+
+.usuario-info {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #ffffff;
+}
+
+.usuario-info a,
+.usuario-info a:visited {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.usuario-info a:hover {
+    text-decoration: underline;
+}
+
+.tarjeta {
+    background-color: #ffffff;
+    border: 1px solid #b0b0b0;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 5px;
+    border-bottom: 1px solid #b0b0b0;
+}
+
+th {
+    background-color: #3d6ea8;
+    color: #ffffff;
+}

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="titulo">SITRE - Mis proyectos</ui:define>
+
+        <ui:define name="contenido">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('ORGANIZACION')}"/>
+            </f:metadata>
+
+            <h:form id="formTabla">
+                <h2>Mis proyectos</h2>
+                <p:commandButton value="Nuevo proyecto"
+                                 icon="pi pi-plus"
+                                 actionListener="#{admMisProyectos.prepararNuevo}"
+                                 update=":formDialog"
+                                 oncomplete="PF('dlgProyecto').show()"/>
+
+                <p:dataTable value="#{admMisProyectos.proyectos}" var="p"
+                             emptyMessage="Aún no tienes proyectos registrados."
+                             style="margin-top:10px">
+                    <p:column headerText="Título" sortBy="#{p.titulo}">
+                        <h:outputText value="#{p.titulo}"/>
+                    </p:column>
+                    <p:column headerText="Área">
+                        <h:outputText value="#{p.area}"/>
+                    </p:column>
+                    <p:column headerText="Cupos totales">
+                        <h:outputText value="#{p.cuposTotales}"/>
+                    </p:column>
+                    <p:column headerText="Cupos disponibles">
+                        <h:outputText value="#{p.cuposDisponibles}"/>
+                    </p:column>
+                    <p:column headerText="Estado">
+                        <h:outputText value="#{p.estado}"/>
+                    </p:column>
+                    <p:column headerText="">
+                        <p:commandButton value="Editar"
+                                         icon="pi pi-pencil"
+                                         actionListener="#{admMisProyectos.prepararEdicion(p)}"
+                                         update=":formDialog"
+                                         oncomplete="PF('dlgProyecto').show()"/>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+
+            <!-- Dialog de registro / edicion -->
+            <h:form id="formDialog">
+                <p:dialog header="#{admMisProyectos.modoEdicion ? 'Editar proyecto' : 'Nuevo proyecto'}"
+                          widgetVar="dlgProyecto"
+                          modal="true" resizable="false" width="600">
+                    <p:messages showSummary="false" showDetail="true"/>
+
+                    <p:panelGrid columns="2" style="width:100%">
+                        <p:outputLabel for="titulo" value="Título"/>
+                        <p:inputText id="titulo"
+                                     value="#{admMisProyectos.proyectoSeleccionado.titulo}"
+                                     required="true" requiredMessage="El título es obligatorio."
+                                     maxlength="250" style="width:100%"/>
+
+                        <p:outputLabel for="descripcion" value="Descripción"/>
+                        <p:inputTextarea id="descripcion"
+                                         value="#{admMisProyectos.proyectoSeleccionado.descripcion}"
+                                         required="true" requiredMessage="La descripción es obligatoria."
+                                         rows="3" style="width:100%"/>
+
+                        <p:outputLabel for="objetivos" value="Objetivos"/>
+                        <p:inputTextarea id="objetivos"
+                                         value="#{admMisProyectos.proyectoSeleccionado.objetivos}"
+                                         required="true" requiredMessage="Los objetivos son obligatorios."
+                                         rows="3" style="width:100%"/>
+
+                        <p:outputLabel for="perfil" value="Perfil requerido"/>
+                        <p:inputText id="perfil"
+                                     value="#{admMisProyectos.proyectoSeleccionado.perfilRequerido}"
+                                     required="true" requiredMessage="El perfil es obligatorio."
+                                     maxlength="200" style="width:100%"/>
+
+                        <p:outputLabel for="area" value="Área"/>
+                        <p:inputText id="area"
+                                     value="#{admMisProyectos.proyectoSeleccionado.area}"
+                                     required="true" requiredMessage="El área es obligatoria."
+                                     maxlength="100" style="width:100%"/>
+
+                        <p:outputLabel for="asesor" value="Asesor externo"/>
+                        <p:inputText id="asesor"
+                                     value="#{admMisProyectos.proyectoSeleccionado.asesorExterno}"
+                                     required="true" requiredMessage="El nombre del asesor es obligatorio."
+                                     maxlength="150" style="width:100%"/>
+
+                        <p:outputLabel for="correoAsesor" value="Correo del asesor"/>
+                        <p:inputText id="correoAsesor"
+                                     value="#{admMisProyectos.proyectoSeleccionado.correoAsesorExterno}"
+                                     required="true" requiredMessage="El correo del asesor es obligatorio."
+                                     maxlength="150" style="width:100%">
+                            <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"
+                                             disabled="#{admMisProyectos.proyectoSeleccionado.correoAsesorExterno == null}"/>
+                        </p:inputText>
+
+                        <p:outputLabel for="cupos" value="Cupos totales"/>
+                        <p:inputText id="cupos"
+                                     value="#{admMisProyectos.proyectoSeleccionado.cuposTotales}"
+                                     required="true" requiredMessage="Los cupos son obligatorios.">
+                            <f:validateLongRange minimum="1" maximum="99"/>
+                        </p:inputText>
+                    </p:panelGrid>
+
+                    <p:separator/>
+                    <p:commandButton value="Guardar"
+                                     action="#{admMisProyectos.guardar}"
+                                     update="formDialog :formTabla :mensajes"
+                                     oncomplete="if(!args.validationFailed) PF('dlgProyecto').hide()"/>
+                    <p:commandButton value="Cancelar"
+                                     onclick="PF('dlgProyecto').hide()"
+                                     type="button"
+                                     styleClass="ui-button-secondary"
+                                     style="margin-left:8px"/>
+                </p:dialog>
+            </h:form>
+
+        </ui:define>
+
+    </ui:composition>
+</html>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="titulo">SITRE - Inicio</ui:define>
+
+        <ui:define name="contenido">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('ADMINISTRADOR','COORDINADOR','DOCENTE','ESTUDIANTE','ORGANIZACION')}"/>
+            </f:metadata>
+
+            <div class="tarjeta">
+                <h1>Bienvenido, #{admSesion.nombreMostrado}</h1>
+
+                <!-- Organizacion -->
+                <ui:fragment rendered="#{admSesion.esRol('ORGANIZACION')}">
+                    <p>Desde aquí puedes registrar y administrar tus proyectos de residencia.</p>
+                    <h:link value="Ir a mis proyectos" outcome="/Vista/misProyectos"/>
+                </ui:fragment>
+
+                <!-- Estudiante -->
+                <ui:fragment rendered="#{admSesion.esRol('ESTUDIANTE')}">
+                    <p>Consulta el banco de proyectos disponibles y gestiona tu trámite.</p>
+                    <h:link value="Banco de proyectos" outcome="/Vista/proyectos"/>
+                </ui:fragment>
+
+                <!-- Administrador -->
+                <ui:fragment rendered="#{admSesion.esRol('ADMINISTRADOR')}">
+                    <p>Administra proyectos, reservas y asignaciones de docentes.</p>
+                    <h:link value="Panel de control" outcome="/Vista/panelControl"/>
+                </ui:fragment>
+
+                <!-- Coordinador -->
+                <ui:fragment rendered="#{admSesion.esRol('COORDINADOR')}">
+                    <p>Valida la elegibilidad de estudiantes y configura el periodo de residencia.</p>
+                    <h:link value="Validar elegibilidad" outcome="/Vista/elegibilidad"/>
+                </ui:fragment>
+
+                <!-- Docente -->
+                <ui:fragment rendered="#{admSesion.esRol('DOCENTE')}">
+                    <p>Revisa los anteproyectos asignados.</p>
+                    <h:link value="Revisión de anteproyectos" outcome="/Vista/revisionAnteproyectos"/>
+                </ui:fragment>
+            </div>
+        </ui:define>
+
+    </ui:composition>
+</html>

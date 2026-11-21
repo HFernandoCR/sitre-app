@@ -1,0 +1,9 @@
+build/
+dist/
+**/nbproject/private/
+*.class
+*.log
+.env
+Thumbs.db
+.DS_Store
+.atl/
