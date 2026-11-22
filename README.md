@@ -8,21 +8,38 @@ Estado: historias de usuario HU-01 a HU-05 implementadas; HU-06 a HU-10 en desar
 
 - JDK 11
 - Payara Server 5.2022.5
-- PostgreSQL 16
-- NetBeans con soporte para Java EE 8 (paquetes `javax.*`, no `jakarta.*`)
+- PostgreSQL 16 (local o con Docker y `docker compose`)
+- NetBeans con soporte para Java EE 8 (paquetes `javax.*`, no `jakarta.*`), o bien Apache Ant para compilar desde la terminal
 
 ## Despliegue
 
 Los pasos van en este orden.
 
-1. **Crear el usuario y la base de datos** (con un superusuario de PostgreSQL):
+1. **Preparar PostgreSQL y cargar los datos.** Elige una de las dos opciones.
+
+   **Opción A: Docker Compose.** Desde la raíz del repositorio:
+
+   ```
+   docker compose up -d
+   ```
+
+   Levanta PostgreSQL 16 en el puerto 5432 con el usuario `sitre_app`, la contraseña `admin12` y la base `sitre`, y carga en orden `setup/sitre_esquema_postgresql16.sql`, `setup/sitre_datos_prueba.sql` y `setup/sitre_datos_prueba_c4.sql`. Los datos persisten en el volumen `sitre_pgdata`.
+
+   Los scripts de `docker-entrypoint-initdb.d` solo se ejecutan la primera vez, cuando el volumen está vacío. Para borrar los datos y volver a cargarlos desde cero:
+
+   ```
+   docker compose down -v
+   docker compose up -d
+   ```
+
+   **Opción B: PostgreSQL local.** Crea el usuario y la base con un superusuario de PostgreSQL:
 
    ```
    psql -U postgres -c "CREATE USER sitre_app WITH PASSWORD 'admin12';"
    psql -U postgres -c "CREATE DATABASE sitre OWNER sitre_app;"
    ```
 
-2. **Cargar el esquema y los datos de prueba** con codificación UTF-8. El orden importa: `sitre_datos_prueba_c4.sql` solo actualiza contraseñas y estatus de usuarios que ya existen (usa los `id_usuario` 5, 6 y 7), así que sobre una base sin datos no hace nada.
+   Después carga el esquema y los datos con codificación UTF-8. El orden importa: `sitre_datos_prueba_c4.sql` solo actualiza contraseñas y estatus de usuarios que ya existen (usa los `id_usuario` 5, 6 y 7), así que sobre una base sin datos no hace nada.
 
    1. `setup/sitre_esquema_postgresql16.sql`: tablas, tipos enumerados e índices.
    2. Datos de prueba, a elegir uno: `setup/sitre_datos_prueba.sql` (básicos) o `setup/sitre_datos_prueba_ampliados.sql` (incluye los básicos y agrega más registros).
@@ -48,6 +65,12 @@ Los pasos van en este orden.
 
    Los scripts de datos se pueden ejecutar más de una vez sin duplicar registros.
 
+2. **Iniciar Payara** (con JDK 11) si todavía no está corriendo:
+
+   ```
+   asadmin start-domain
+   ```
+
 3. **Copiar el driver de PostgreSQL** (`postgresql-42.x.jar`) a `<PAYARA_HOME>/glassfish/domains/domain1/lib` y reiniciar el dominio:
 
    ```
@@ -56,11 +79,32 @@ Los pasos van en este orden.
 
 4. **Crear el pool y el recurso JDBC** con el dominio iniciado. En Windows usa `setup\payara-config.bat` y en Linux o macOS `setup/payara-config.sh`. Ambos aceptan la contraseña de la base como primer argumento opcional; si no se pasa, usan la de pruebas.
 
-5. **Registrar Payara en NetBeans** (Tools, Servers, Add Server, Payara Server) y abrir el proyecto `SitreApp`. La carpeta `nbproject/private` no se versiona, por lo que NetBeans pedirá resolver el servidor del proyecto: elige el Payara registrado.
+5. **Compilar y ejecutar.** Elige una vía.
 
-6. **Clean and Build** y luego **Run** sobre el proyecto `SitreApp`.
+   **Vía NetBeans.** Registra Payara (Tools, Servers, Add Server, Payara Server) y abre el proyecto `SitreApp`. La carpeta `nbproject/private` no se versiona, por lo que NetBeans pedirá resolver el servidor del proyecto: elige el Payara registrado. Después haz **Clean and Build** y luego **Run** sobre el proyecto `SitreApp`.
 
-7. Abrir `http://localhost:8080/SitreApp-war/`.
+   **Vía headless (Linux o macOS).** Compila sin abrir el IDE con Ant y un JDK 11; el script necesita el JAR `copylibstask` que incluye NetBeans:
+
+   ```
+   PAYARA_HOME=/ruta/a/payara5 setup/build-headless.sh
+   ```
+
+   Genera `dist/SitreApp.ear`. Con `--deploy` también lo despliega con `asadmin deploy --force=true`:
+
+   ```
+   PAYARA_HOME=/ruta/a/payara5 setup/build-headless.sh --deploy
+   ```
+
+   Variables opcionales: `JAVA_HOME` (por defecto `/usr/lib/jvm/java-11-openjdk`), `COPYLIBS_JAR` (ruta de `org-netbeans-modules-java-j2seproject-copylibstask.jar`) y `NETBEANS_HOME` (donde buscarlo si `COPYLIBS_JAR` no está definida; también se busca en `/usr/lib/netbeans`). Para compilar no hace falta que Payara esté corriendo; solo se usan sus bibliotecas.
+
+6. Abrir `http://localhost:8080/SitreApp-war/`.
+
+   El puerto HTTP por defecto de Payara es 8080. Si está ocupado por otro programa, cambia el puerto del listener `http-listener-1` con el dominio iniciado y usa el nuevo puerto en la URL:
+
+   ```
+   asadmin set configs.config.server-config.network-config.network-listeners.network-listener.http-listener-1.port=<puerto>
+   asadmin restart-domain domain1
+   ```
 
 ## Propiedad opcional: carpeta de anteproyectos
 
@@ -101,9 +145,12 @@ SitreApp/                      Aplicación empresarial (EAR)
 │   └── web/
 │       ├── Plantillas/        Plantilla de la interfaz
 │       └── Vista/             Páginas de cada historia de usuario
-└── setup/                     Recurso JDBC, scripts de Payara y datos de prueba
+├── docker-compose.yml         PostgreSQL 16 con esquema y datos de prueba
+└── setup/                     Recurso JDBC, scripts de Payara, build headless y datos de prueba
 ```
 
 ## Advertencia
+
+Los archivos auxiliares que estén fuera del repositorio no forman parte del proyecto.
 
 No abras ni versiones `nbproject/private`: contiene rutas y configuración de tu máquina y NetBeans la regenera por su cuenta.

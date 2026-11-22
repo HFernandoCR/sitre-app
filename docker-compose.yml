@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16
+    container_name: sitre-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sitre_app
+      POSTGRES_PASSWORD: admin12
+      POSTGRES_DB: sitre
+    ports:
+      - "5432:5432"
+    volumes:
+      - sitre_pgdata:/var/lib/postgresql/data
+      - ./setup/sitre_esquema_postgresql16.sql:/docker-entrypoint-initdb.d/01_esquema.sql:ro
+      - ./setup/sitre_datos_prueba.sql:/docker-entrypoint-initdb.d/02_datos.sql:ro
+      - ./setup/sitre_datos_prueba_c4.sql:/docker-entrypoint-initdb.d/03_c4.sql:ro
+
+volumes:
+  sitre_pgdata:
