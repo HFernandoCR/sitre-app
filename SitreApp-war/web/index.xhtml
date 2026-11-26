@@ -6,13 +6,15 @@
       xmlns:f="http://xmlns.jcp.org/jsf/core">
     <ui:composition template="/Plantillas/plantilla.xhtml">
 
-        <ui:define name="titulo">SITRE - Inicio</ui:define>
-
-        <ui:define name="contenido">
+        <ui:define name="metadata">
             <f:metadata>
                 <f:viewAction action="#{admSesion.verificarRol('ADMINISTRADOR','COORDINADOR','DOCENTE','ESTUDIANTE','ORGANIZACION')}"/>
             </f:metadata>
+        </ui:define>
 
+        <ui:define name="titulo">SITRE - Inicio</ui:define>
+
+        <ui:define name="contenido">
             <div class="tarjeta">
                 <h1>Bienvenido, #{admSesion.nombreMostrado}</h1>
 

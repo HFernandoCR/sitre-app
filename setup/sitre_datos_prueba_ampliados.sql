@@ -320,14 +320,14 @@ WHERE NOT EXISTS (SELECT 1 FROM asignacion_docente a WHERE a.tipo = 'ASESOR' AND
 INSERT INTO anteproyecto (id_estudiante, id_proyecto, id_asignacion, version, archivo, fecha_envio, estatus, comentarios, fecha_dictamen)
 SELECT e.id_usuario, p.id_proyecto, a.id_asignacion, v.ver, v.archivo, v.envio, v.est::estatus_revision, v.coment, v.dictamen
 FROM (VALUES
-  ('estudiante5@sitre.test', 'Plataforma de trazabilidad de cosechas', 1, 'anteproyectos/22160005_v1.pdf', now() - interval '14 days', 'CON_COMENTARIOS', 'Delimitar el alcance del módulo de reportes y corregir el cronograma.', now() - interval '11 days'),
-  ('estudiante5@sitre.test', 'Plataforma de trazabilidad de cosechas', 2, 'anteproyectos/22160005_v2.pdf', now() - interval '8 days', 'APROBADO', NULL, now() - interval '5 days'),
-  ('estudiante6@sitre.test', 'Tablero de indicadores municipales', 1, 'anteproyectos/22160006_v1.pdf', now() - interval '3 days', 'EN_REVISION', NULL, NULL),
-  ('estudiante7@sitre.test', 'Tablero de indicadores municipales', 1, 'anteproyectos/22160007_v1.pdf', now() - interval '1 day', 'ENVIADO', NULL, NULL),
-  ('estudiante9@sitre.test', 'Mesa de ayuda del Centro de Cómputo', 1, 'anteproyectos/22160009_v1.pdf', now() - interval '12 days', 'APROBADO', NULL, now() - interval '6 days'),
-  ('estudiante10@sitre.test', 'Migración de servidores a la nube', 1, 'anteproyectos/22160010_v1.pdf', now() - interval '9 days', 'CON_COMENTARIOS', 'Falta el plan de respaldo y la justificación del proveedor de nube.', now() - interval '4 days'),
-  ('estudiante11@sitre.test', 'Expediente clínico electrónico', 1, 'anteproyectos/22160011_v1.pdf', now() - interval '10 days', 'APROBADO', NULL, now() - interval '8 days'),
-  ('estudiante13@sitre.test', 'Portal de trámites ciudadanos', 1, 'anteproyectos/22160013_v1.pdf', now() - interval '2 days', 'ENVIADO', NULL, NULL)
+  ('estudiante5@sitre.test', 'Plataforma de trazabilidad de cosechas', 1, '22160005_v1.pdf', now() - interval '14 days', 'CON_COMENTARIOS', 'Delimitar el alcance del módulo de reportes y corregir el cronograma.', now() - interval '11 days'),
+  ('estudiante5@sitre.test', 'Plataforma de trazabilidad de cosechas', 2, '22160005_v2.pdf', now() - interval '8 days', 'APROBADO', NULL, now() - interval '5 days'),
+  ('estudiante6@sitre.test', 'Tablero de indicadores municipales', 1, '22160006_v1.pdf', now() - interval '3 days', 'EN_REVISION', NULL, NULL),
+  ('estudiante7@sitre.test', 'Tablero de indicadores municipales', 1, '22160007_v1.pdf', now() - interval '1 day', 'ENVIADO', NULL, NULL),
+  ('estudiante9@sitre.test', 'Mesa de ayuda del Centro de Cómputo', 1, '22160009_v1.pdf', now() - interval '12 days', 'APROBADO', NULL, now() - interval '6 days'),
+  ('estudiante10@sitre.test', 'Migración de servidores a la nube', 1, '22160010_v1.pdf', now() - interval '9 days', 'CON_COMENTARIOS', 'Falta el plan de respaldo y la justificación del proveedor de nube.', now() - interval '4 days'),
+  ('estudiante11@sitre.test', 'Expediente clínico electrónico', 1, '22160011_v1.pdf', now() - interval '10 days', 'APROBADO', NULL, now() - interval '8 days'),
+  ('estudiante13@sitre.test', 'Portal de trámites ciudadanos', 1, '22160013_v1.pdf', now() - interval '2 days', 'ENVIADO', NULL, NULL)
 ) AS v(correo, titulo, ver, archivo, envio, est, coment, dictamen)
 JOIN usuario e ON e.correo = v.correo
 JOIN proyecto p ON p.titulo = v.titulo

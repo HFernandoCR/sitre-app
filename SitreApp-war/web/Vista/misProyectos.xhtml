@@ -7,13 +7,15 @@
       xmlns:p="http://primefaces.org/ui">
     <ui:composition template="/Plantillas/plantilla.xhtml">
 
-        <ui:define name="titulo">SITRE - Mis proyectos</ui:define>
-
-        <ui:define name="contenido">
+        <ui:define name="metadata">
             <f:metadata>
                 <f:viewAction action="#{admSesion.verificarRol('ORGANIZACION')}"/>
             </f:metadata>
+        </ui:define>
 
+        <ui:define name="titulo">SITRE - Mis proyectos</ui:define>
+
+        <ui:define name="contenido">
             <h:form id="formTabla">
                 <h2>Mis proyectos</h2>
                 <p:commandButton value="Nuevo proyecto"
@@ -99,8 +101,7 @@
                                      value="#{admMisProyectos.proyectoSeleccionado.correoAsesorExterno}"
                                      required="true" requiredMessage="El correo del asesor es obligatorio."
                                      maxlength="150" style="width:100%">
-                            <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"
-                                             disabled="#{admMisProyectos.proyectoSeleccionado.correoAsesorExterno == null}"/>
+                            <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"/>
                         </p:inputText>
 
                         <p:outputLabel for="cupos" value="Cupos totales"/>

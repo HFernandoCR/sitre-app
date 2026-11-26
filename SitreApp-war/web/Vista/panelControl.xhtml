@@ -7,13 +7,15 @@
       xmlns:p="http://primefaces.org/ui">
     <ui:composition template="/Plantillas/plantilla.xhtml">
 
-        <ui:define name="titulo">SITRE - Panel de control</ui:define>
-
-        <ui:define name="contenido">
+        <ui:define name="metadata">
             <f:metadata>
                 <f:viewAction action="#{admSesion.verificarRol('ADMINISTRADOR')}"/>
             </f:metadata>
+        </ui:define>
 
+        <ui:define name="titulo">SITRE - Panel de control</ui:define>
+
+        <ui:define name="contenido">
             <h:form id="formPanel">
                 <h2>Panel de control</h2>
 
@@ -140,7 +142,7 @@
                                          styleClass="ui-button-secondary"
                                          actionListener="#{admPanelControl.prepararReasignar(res)}"
                                          process="@this"
-                                         update="formPanel"
+                                         update=":formReasignar"
                                          oncomplete="PF('dlgReasignar').show()"
                                          style="margin-right:4px"/>
                         <!-- Retirar proyecto desde la fila de reserva -->
@@ -245,7 +247,7 @@
                                      icon="pi pi-check"
                                      styleClass="ui-button-success"
                                      actionListener="#{admPanelControl.reasignar}"
-                                     update="formPanel formReasignar :mensajes"
+                                     update=":formPanel formReasignar :mensajes"
                                      oncomplete="if(!args.validationFailed) PF('dlgReasignar').hide()"/>
                     <p:commandButton value="Cancelar"
                                      type="button"

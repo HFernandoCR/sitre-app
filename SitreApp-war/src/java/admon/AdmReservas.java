@@ -39,6 +39,7 @@ public class AdmReservas implements Serializable {
             cargarReserva();
             return "/Vista/miReserva?faces-redirect=true";
         } catch (ReglaNegocioException e) {
+            cargarReserva();
             addError(e.getMessage());
             return null;
         } catch (Exception e) {
@@ -54,6 +55,7 @@ public class AdmReservas implements Serializable {
             cargarReserva();
             addInfo("Tu reserva fue cancelada.");
         } catch (ReglaNegocioException e) {
+            cargarReserva();
             addError(e.getMessage());
         } catch (Exception e) {
             addError("Error inesperado al cancelar la reserva.");
@@ -67,6 +69,7 @@ public class AdmReservas implements Serializable {
             cargarReserva();
             addInfo("Reserva confirmada. Ya no puedes cancelarla.");
         } catch (ReglaNegocioException e) {
+            cargarReserva();
             addError(e.getMessage());
         } catch (Exception e) {
             addError("Error inesperado al confirmar la reserva.");

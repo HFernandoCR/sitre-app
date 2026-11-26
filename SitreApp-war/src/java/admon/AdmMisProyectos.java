@@ -59,7 +59,7 @@ public class AdmMisProyectos implements Serializable {
     public void guardar() {
         try {
             if (modoEdicion) {
-                lnProyectos.modificar(proyectoSeleccionado);
+                lnProyectos.modificar(proyectoSeleccionado, admSesion.getOrganizacion());
                 FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage("Proyecto actualizado.", null));
             } else {

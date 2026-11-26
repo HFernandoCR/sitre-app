@@ -7,13 +7,15 @@
       xmlns:p="http://primefaces.org/ui">
     <ui:composition template="/Plantillas/plantilla.xhtml">
 
-        <ui:define name="titulo">SITRE - Mi reserva</ui:define>
-
-        <ui:define name="contenido">
+        <ui:define name="metadata">
             <f:metadata>
                 <f:viewAction action="#{admSesion.verificarRol('ESTUDIANTE')}"/>
             </f:metadata>
+        </ui:define>
 
+        <ui:define name="titulo">SITRE - Mi reserva</ui:define>
+
+        <ui:define name="contenido">
             <h:form id="formReserva">
                 <h2>Mi reserva</h2>
 
