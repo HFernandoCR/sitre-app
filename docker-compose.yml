@@ -14,6 +14,7 @@ services:
       - ./setup/sitre_esquema_postgresql16.sql:/docker-entrypoint-initdb.d/01_esquema.sql:ro
       - ./setup/sitre_datos_prueba.sql:/docker-entrypoint-initdb.d/02_datos.sql:ro
       - ./setup/sitre_datos_prueba_c4.sql:/docker-entrypoint-initdb.d/03_c4.sql:ro
+      - ./setup/sitre_datos_prueba_sprint2.sql:/docker-entrypoint-initdb.d/04_sprint2.sql:ro
 
 volumes:
   sitre_pgdata:
