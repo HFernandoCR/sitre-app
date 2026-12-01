@@ -34,8 +34,8 @@ public class Notificaciones {
         }
     }
 
-    public List<Notificacion> getNoLeidas(Usuario usuario) {
-        return notificacionF.buscarPorUsuario(usuario, true);
+    public long contarNoLeidas(Usuario usuario) {
+        return notificacionF.contarNoLeidas(usuario);
     }
 
     public List<Notificacion> getTodas(Usuario usuario) {
