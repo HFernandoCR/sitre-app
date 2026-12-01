@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Compila SitreApp.ear con Ant sin abrir NetBeans (Linux o macOS).
-# Opcionalmente lo despliega en Payara.
+# Opcionalmente lo despliega en Payara o ejecuta las pruebas JUnit.
 #
-# Uso: setup/build-headless.sh [--deploy]
+# Uso: setup/build-headless.sh [--deploy | --test]
+#   (sin opcion)  clean dist: genera dist/SitreApp.ear.
+#   --deploy      ademas despliega el EAR con asadmin.
+#   --test        solo ejecuta las pruebas de SitreApp-ejb (sin clean dist ni deploy).
+#                 El reporte queda en SitreApp-ejb/build/test/results.
 #
 # Variables de entorno:
 #   PAYARA_HOME   Carpeta de Payara 5 (obligatoria).
@@ -15,11 +19,13 @@
 set -euo pipefail
 
 DEPLOY=0
+TEST=0
 for arg in "$@"; do
   case "$arg" in
     --deploy) DEPLOY=1 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
-    *) echo "Opcion desconocida: $arg (use --deploy)" >&2; exit 2 ;;
+    --test) TEST=1 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    *) echo "Opcion desconocida: $arg (use --deploy o --test)" >&2; exit 2 ;;
   esac
 done
 
@@ -51,7 +57,15 @@ fi
 M="$PAYARA_HOME/glassfish/modules"
 ECLIPSELINK="$M/org.eclipse.persistence.core.jar:$M/org.eclipse.persistence.jpa.jar:$M/org.eclipse.persistence.asm.jar:$M/org.eclipse.persistence.antlr.jar:$M/org.eclipse.persistence.jpa.jpql.jar:$M/jakarta.persistence.jar"
 
-ant \
+if [ "$TEST" -eq 1 ]; then
+  ANT_FILE=(-f SitreApp-ejb)
+  ANT_TARGETS=(test)
+else
+  ANT_FILE=()
+  ANT_TARGETS=(clean dist)
+fi
+
+ant ${ANT_FILE[@]+"${ANT_FILE[@]}"} \
   -Dplatforms.JDK_11.home="$JAVA_HOME" \
   -Dlibs.CopyLibs.classpath="$COPYLIBS_JAR" \
   -Dj2ee.server.home="$PAYARA_HOME/glassfish" \
@@ -60,7 +74,12 @@ ant \
   -Dlibs.eclipselinkmodelgen.classpath="$M/org.eclipse.persistence.jpa.modelgen.processor.jar" \
   -Dj2ee.compile.on.save=false \
   -Dj2ee.deploy.on.save=false \
-  clean dist
+  "${ANT_TARGETS[@]}"
+
+if [ "$TEST" -eq 1 ]; then
+  echo "Pruebas ejecutadas. Reporte en: $(pwd)/SitreApp-ejb/build/test/results"
+  exit 0
+fi
 
 [ -f dist/SitreApp.ear ] || die "el build termino sin generar dist/SitreApp.ear."
 echo "Generado: $(pwd)/dist/SitreApp.ear"

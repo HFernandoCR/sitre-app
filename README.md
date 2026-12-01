@@ -106,6 +106,22 @@ Los pasos van en este orden.
    asadmin restart-domain domain1
    ```
 
+## Pruebas
+
+Las pruebas unitarias son de JUnit 4 y están en `SitreApp-ejb/test`. Los JAR de JUnit y Hamcrest se versionan en `lib/test`. Hay dos formas de correrlas.
+
+**Desde la terminal.** Con `PAYARA_HOME` definida (solo se usan sus bibliotecas; no hace falta que Payara esté corriendo):
+
+```
+PAYARA_HOME=/ruta/a/payara5 setup/build-headless.sh --test
+```
+
+Ejecuta solo las pruebas de `SitreApp-ejb`, sin `clean dist` ni despliegue.
+
+**Desde NetBeans.** Clic derecho en el proyecto `SitreApp-ejb` y luego **Test** (Alt+F6).
+
+El reporte queda en `SitreApp-ejb/build/test/results`. Los casos de prueba manuales de la entrega C4 están en `setup/casos_de_prueba.md`.
+
 ## Propiedad opcional: carpeta de anteproyectos
 
 Los archivos de anteproyecto se guardan en la carpeta indicada por la propiedad del sistema `sitre.anteproyectos.dir`. Si no se define, se usa `~/sitre/anteproyectos`. Para cambiarla en Payara:
