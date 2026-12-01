@@ -1,5 +1,6 @@
 package logica_negocio;
 
+import acceso_datos.EstudianteFacade;
 import acceso_datos.PeriodoResidenciaFacade;
 import acceso_datos.ProyectoFacade;
 import acceso_datos.ReservaFacade;
@@ -35,15 +36,23 @@ public class Reservas {
     @EJB private ReservaFacade reservaF;
     @EJB private ProyectoFacade proyectoF;
     @EJB private PeriodoResidenciaFacade periodoF;
+    @EJB private EstudianteFacade estudianteF;
     @EJB private Notificaciones lnNotificaciones;
     @EJB private UsuarioFacade usuarioF;
 
     public void reservar(Estudiante estudiante, Long idProyecto) throws ReglaNegocioException {
-        if (!Constantes.ELEGIBILIDAD_APROBADO.equals(estudiante.getEstatusElegibilidad())) {
+        if (estudiante == null || estudiante.getIdUsuario() == null) {
+            throw new ReglaNegocioException("Debes iniciar sesión como estudiante.");
+        }
+        Estudiante estudianteActual = estudianteF.find(estudiante.getIdUsuario());
+        if (estudianteActual == null) {
+            throw new ReglaNegocioException("El estudiante no existe.");
+        }
+        if (!Constantes.ELEGIBILIDAD_APROBADO.equals(estudianteActual.getEstatusElegibilidad())) {
             throw new ReglaNegocioException(
                 "No tienes elegibilidad aprobada para reservar un proyecto.");
         }
-        if (reservaF.buscarActivaOConfirmada(estudiante) != null) {
+        if (reservaF.buscarActivaOConfirmada(estudianteActual) != null) {
             throw new ReglaNegocioException(
                 "Ya tienes una reserva activa o confirmada. No puedes reservar otro proyecto.");
         }
@@ -73,7 +82,7 @@ public class Reservas {
         cal.add(Calendar.DAY_OF_MONTH, Constantes.DIAS_VIGENCIA_RESERVA);
 
         Reserva reserva = new Reserva();
-        reserva.setIdEstudiante(estudiante);
+        reserva.setIdEstudiante(estudianteActual);
         reserva.setIdProyecto(proyecto);
         reserva.setIdPeriodo(periodo);
         reserva.setFechaReserva(ahora);
@@ -90,11 +99,11 @@ public class Reservas {
         }
         proyectoF.edit(proyecto);
 
-        lnNotificaciones.notificar(estudiante.getUsuario(),
+        lnNotificaciones.notificar(estudianteActual.getUsuario(),
             "Reserva creada para \"" + proyecto.getTitulo() + "\". "
             + "Tienes " + Constantes.DIAS_VIGENCIA_RESERVA + " días para confirmarla.");
         lnNotificaciones.notificarRol(Constantes.ROL_COORDINADOR,
-            "El estudiante " + estudiante.getNombre()
+            "El estudiante " + estudianteActual.getNombre()
             + " reservó el proyecto \"" + proyecto.getTitulo() + "\".");
         lnNotificaciones.notificar(
             usuarioF.find(proyecto.getIdOrganizacion().getIdUsuario()),
@@ -437,6 +446,7 @@ public class Reservas {
     public void vencerUna(Long idReserva) {
         Reserva r = reservaF.buscarParaActualizar(idReserva);
         if (r == null || !Constantes.RESERVA_ACTIVA.equals(r.getEstatus())) return;
+        if (r.getFechaVencimiento() == null || !r.getFechaVencimiento().before(new Date())) return;
 
         r.setEstatus(Constantes.RESERVA_VENCIDA);
         reservaF.edit(r);

@@ -57,8 +57,6 @@
                 <p:dialog header="#{admMisProyectos.modoEdicion ? 'Editar proyecto' : 'Nuevo proyecto'}"
                           widgetVar="dlgProyecto"
                           modal="true" resizable="false" width="600">
-                    <p:messages showSummary="false" showDetail="true"/>
-
                     <p:panelGrid columns="2" style="width:100%">
                         <p:outputLabel for="titulo" value="Título"/>
                         <p:inputText id="titulo"
@@ -100,6 +98,7 @@
                         <p:inputText id="correoAsesor"
                                      value="#{admMisProyectos.proyectoSeleccionado.correoAsesorExterno}"
                                      required="true" requiredMessage="El correo del asesor es obligatorio."
+                                     validatorMessage="El correo del asesor no tiene un formato válido."
                                      maxlength="150" style="width:100%">
                             <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"/>
                         </p:inputText>

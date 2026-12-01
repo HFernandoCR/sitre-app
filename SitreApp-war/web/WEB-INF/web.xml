@@ -22,4 +22,17 @@
     <welcome-file-list>
         <welcome-file>faces/Vista/login.xhtml</welcome-file>
     </welcome-file-list>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Bloquear acceso directo a XHTML</web-resource-name>
+            <url-pattern>*.xhtml</url-pattern>
+        </web-resource-collection>
+        <auth-constraint/>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Rutas procesadas por FacesServlet</web-resource-name>
+            <url-pattern>/faces/*</url-pattern>
+        </web-resource-collection>
+    </security-constraint>
 </web-app>
