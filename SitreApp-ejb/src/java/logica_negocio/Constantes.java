@@ -45,14 +45,51 @@ public final class Constantes {
     public static final String CANAL_INTERNO = "INTERNA";
     public static final String CANAL_CORREO  = "CORREO";
 
+    // Tipo de documento
+    public static final String DOC_OFICIO_REVISION  = "OFICIO_REVISION";
+    public static final String DOC_ANEXO_ACEPTACION = "ANEXO_ACEPTACION";
+    public static final String DOC_SOLICITUD        = "SOLICITUD";
+    public static final String DOC_OFICIO_ASESOR    = "OFICIO_ASESOR";
+    public static final String DOC_OFICIO_REVISOR   = "OFICIO_REVISOR";
+
+    // Estatus de documento
+    public static final String DOCUMENTO_GENERADO          = "GENERADO";
+    public static final String DOCUMENTO_ENVIADO           = "ENVIADO";
+    public static final String DOCUMENTO_LISTO_PARA_FIRMA  = "LISTO_PARA_FIRMA";
+    public static final String DOCUMENTO_FIRMADO_Y_SELLADO = "FIRMADO_Y_SELLADO";
+    public static final String DOCUMENTO_ENTREGADO         = "ENTREGADO";
+
+    // Prefijos de folio
+    public static final String FOLIO_OFICIO_REVISION  = "OR";
+    public static final String FOLIO_ANEXO_ACEPTACION = "AA";
+    public static final String FOLIO_SOLICITUD        = "SR";
+    public static final String FOLIO_OFICIO_ASESOR    = "OA";
+    public static final String FOLIO_OFICIO_REVISOR   = "OV";
+
+    // Semaforo del SLA
+    public static final String SEMAFORO_VERDE          = "VERDE";
+    public static final String SEMAFORO_AMARILLO       = "AMARILLO";
+    public static final String SEMAFORO_ROJO           = "ROJO";
+    public static final int    SLA_PORCENTAJE_AMARILLO = 50;
+
     // Reglas de negocio
     public static final int DIAS_VIGENCIA_RESERVA = 3;
     public static final int PLAZO_SLA_DIAS        = 10;
 
+    // Tamano maximo permitido por archivo (10 MB en bytes)
+    public static final long TAMANO_MAXIMO_ARCHIVO = 10L * 1024 * 1024;
+
     // Carpeta para los archivos de anteproyecto. Se puede cambiar con la propiedad
     // del sistema -Dsitre.anteproyectos.dir=<ruta>; por defecto es ~/sitre/anteproyectos.
-    // La carpeta no se crea aqui: quien la use (HU-09) debe crearla.
+    // La aplicacion la crea al guardar el primer archivo (lo implementa la HU-09).
     public static final String RUTA_ANTEPROYECTOS = System.getProperty(
             "sitre.anteproyectos.dir",
             Paths.get(System.getProperty("user.home"), "sitre", "anteproyectos").toString());
+
+    // Carpeta para los documentos generados. Se puede cambiar con la propiedad
+    // del sistema -Dsitre.documentos.dir=<ruta>; por defecto es ~/sitre/documentos.
+    // La aplicacion la crea al guardar el primer archivo.
+    public static final String RUTA_DOCUMENTOS = System.getProperty(
+            "sitre.documentos.dir",
+            Paths.get(System.getProperty("user.home"), "sitre", "documentos").toString());
 }
