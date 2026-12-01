@@ -4,8 +4,11 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
+import javax.ejb.EJBException;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.inject.Inject;
@@ -20,6 +23,8 @@ import modelo.Usuario;
 @Named("admPanelControl")
 @javax.faces.view.ViewScoped
 public class AdmPanelControl implements Serializable {
+
+    private static final Logger LOG = Logger.getLogger(AdmPanelControl.class.getName());
 
     @EJB private Reservas lnReservas;
     @EJB private Proyectos lnProyectos;
@@ -91,6 +96,12 @@ public class AdmPanelControl implements Serializable {
             addInfo("Reserva cancelada correctamente.");
         } catch (ReglaNegocioException e) {
             addError(e.getMessage());
+        } catch (EJBException e) {
+            LOG.log(Level.SEVERE, "Error de EJB al cancelar reserva como administrador", e);
+            addError("Ocurrió un error al cancelar la reserva. Intenta de nuevo.");
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "Error inesperado al cancelar reserva como administrador", e);
+            addError("Error inesperado al cancelar la reserva.");
         }
     }
 
@@ -103,6 +114,12 @@ public class AdmPanelControl implements Serializable {
             addInfo("Reserva liberada correctamente.");
         } catch (ReglaNegocioException e) {
             addError(e.getMessage());
+        } catch (EJBException e) {
+            LOG.log(Level.SEVERE, "Error de EJB al liberar reserva confirmada", e);
+            addError("Ocurrió un error al liberar la reserva. Intenta de nuevo.");
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "Error inesperado al liberar reserva confirmada", e);
+            addError("Error inesperado al liberar la reserva.");
         }
     }
 
@@ -114,7 +131,16 @@ public class AdmPanelControl implements Serializable {
             cargar();
             addInfo("Reserva reasignada correctamente.");
         } catch (ReglaNegocioException e) {
+            FacesContext.getCurrentInstance().validationFailed();
             addError(e.getMessage());
+        } catch (EJBException e) {
+            LOG.log(Level.SEVERE, "Error de EJB al reasignar reserva", e);
+            FacesContext.getCurrentInstance().validationFailed();
+            addError("Ocurrió un error al reasignar la reserva. Intenta de nuevo.");
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "Error inesperado al reasignar reserva", e);
+            FacesContext.getCurrentInstance().validationFailed();
+            addError("Error inesperado al reasignar la reserva.");
         }
     }
 
@@ -132,6 +158,12 @@ public class AdmPanelControl implements Serializable {
             }
         } catch (ReglaNegocioException e) {
             addError(e.getMessage());
+        } catch (EJBException e) {
+            LOG.log(Level.SEVERE, "Error de EJB al retirar proyecto", e);
+            addError("Ocurrió un error al retirar el proyecto. Intenta de nuevo.");
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "Error inesperado al retirar proyecto", e);
+            addError("Error inesperado al retirar el proyecto.");
         }
     }
 

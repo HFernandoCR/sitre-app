@@ -25,10 +25,13 @@ public class FiltroAcceso implements Filter {
         HttpServletRequest  request  = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) res;
 
-        String uri = request.getRequestURI();
+        String servletPath = request.getServletPath();
+        String pathInfo    = request.getPathInfo();
+        String ruta        = (servletPath != null ? servletPath : "")
+                           + (pathInfo != null ? pathInfo : "");
 
-        boolean esLogin    = uri.contains("/Vista/login.xhtml");
-        boolean esRecurso  = uri.contains("/javax.faces.resource/");
+        boolean esLogin   = "/faces/Vista/login.xhtml".equals(ruta);
+        boolean esRecurso = ruta.startsWith("/faces/javax.faces.resource/");
 
         if (esLogin || esRecurso) {
             chain.doFilter(req, res);

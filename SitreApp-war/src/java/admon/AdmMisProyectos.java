@@ -3,8 +3,11 @@ package admon;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
+import javax.ejb.EJBException;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
@@ -17,6 +20,8 @@ import modelo.Proyecto;
 @Named("admMisProyectos")
 @ViewScoped
 public class AdmMisProyectos implements Serializable {
+
+    private static final Logger LOG = Logger.getLogger(AdmMisProyectos.class.getName());
 
     @EJB  private Proyectos lnProyectos;
     @Inject private AdmSesion admSesion;
@@ -69,8 +74,24 @@ public class AdmMisProyectos implements Serializable {
             }
             cargarProyectos();
         } catch (ReglaNegocioException e) {
-            FacesContext.getCurrentInstance().addMessage(null,
+            FacesContext fc = FacesContext.getCurrentInstance();
+            fc.validationFailed();
+            fc.addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "No se pudo guardar el proyecto.", e.getMessage()));
+        } catch (EJBException e) {
+            LOG.log(Level.SEVERE, "Error de EJB al guardar proyecto", e);
+            FacesContext fc = FacesContext.getCurrentInstance();
+            fc.validationFailed();
+            fc.addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                    "Ocurrió un error al guardar el proyecto. Intenta de nuevo.", null));
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "Error inesperado al guardar proyecto", e);
+            FacesContext fc = FacesContext.getCurrentInstance();
+            fc.validationFailed();
+            fc.addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                    "Ocurrió un error inesperado al guardar el proyecto.", null));
         }
     }
 

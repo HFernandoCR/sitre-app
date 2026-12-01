@@ -6,6 +6,7 @@ import javax.enterprise.context.SessionScoped;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.inject.Named;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import logica_negocio.ReglaNegocioException;
 import logica_negocio.Usuarios;
@@ -30,12 +31,16 @@ public class AdmSesion implements Serializable {
     public void iniciarSesion() {
         try {
             usuario = lnUsuarios.autenticar(correo, contrasena);
+            FacesContext fc = FacesContext.getCurrentInstance();
+            HttpServletRequest request =
+                (HttpServletRequest) fc.getExternalContext().getRequest();
+            if (request.getSession(false) != null) {
+                request.changeSessionId();
+            }
             cargarSubentidad();
             contrasena = null;
-            FacesContext.getCurrentInstance().getExternalContext()
-                        .redirect(FacesContext.getCurrentInstance()
-                                              .getExternalContext()
-                                              .getRequestContextPath() + "/faces/index.xhtml");
+            fc.getExternalContext()
+              .redirect(fc.getExternalContext().getRequestContextPath() + "/faces/index.xhtml");
         } catch (ReglaNegocioException e) {
             FacesContext.getCurrentInstance().addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "No se pudo iniciar sesión.", e.getMessage()));
@@ -100,6 +105,12 @@ public class AdmSesion implements Serializable {
             if (r.equals(usuario.getRol())) return null;
         }
         return "/index?faces-redirect=true";
+    }
+
+    public void refrescarEstudiante() {
+        if (usuario != null && "ESTUDIANTE".equals(usuario.getRol())) {
+            estudiante = lnUsuarios.getEstudiante(usuario.getIdUsuario());
+        }
     }
 
     // Getters y setters

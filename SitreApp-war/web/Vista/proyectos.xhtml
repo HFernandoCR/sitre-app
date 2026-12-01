@@ -10,6 +10,7 @@
         <ui:define name="metadata">
             <f:metadata>
                 <f:viewAction action="#{admSesion.verificarRol('ESTUDIANTE','ADMINISTRADOR','COORDINADOR')}"/>
+                <f:viewAction action="#{admSesion.refrescarEstudiante}"/>
             </f:metadata>
         </ui:define>
 
@@ -20,18 +21,31 @@
                 <h2>Banco de proyectos</h2>
 
                 <p:dataTable id="tablaProyectos"
+                             widgetVar="tablaProyectos"
                              value="#{admProyectos.proyectos}" var="p"
+                             filteredValue="#{admProyectos.proyectosFiltrados}"
+                             globalFilterFunction="#{admProyectos.filtrarGlobal}"
                              paginator="true" rows="10"
                              emptyMessage="No hay proyectos disponibles."
                              filterEvent="keyup"
                              style="width:100%"
                              tableStyle="table-layout:fixed; width:100%">
 
+                    <f:facet name="header">
+                        <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px">
+                            <h:outputText value="Búsqueda general:"/>
+                            <p:inputText id="globalFilter"
+                                         onkeyup="PF('tablaProyectos').filter()"
+                                         placeholder="Título, organización, área, perfil o descripción..."
+                                         style="width:340px"/>
+                        </div>
+                    </f:facet>
+
                     <p:column headerText="Título"
                               sortBy="#{p.titulo}"
                               filterBy="#{p.titulo}"
                               filterMatchMode="contains"
-                              width="22%">
+                              width="17%">
                         <h:outputText value="#{p.titulo}" style="word-break:break-word"/>
                     </p:column>
 
@@ -39,7 +53,7 @@
                               sortBy="#{p.idOrganizacion.nombre}"
                               filterBy="#{p.idOrganizacion.nombre}"
                               filterMatchMode="contains"
-                              width="18%">
+                              width="15%">
                         <h:outputText value="#{p.idOrganizacion.nombre}" style="word-break:break-word"/>
                     </p:column>
 
@@ -47,19 +61,24 @@
                               sortBy="#{p.area}"
                               filterBy="#{p.area}"
                               filterMatchMode="contains"
-                              width="15%">
+                              width="12%">
                         <h:outputText value="#{p.area}" style="word-break:break-word"/>
                     </p:column>
 
-                    <p:column headerText="Perfil requerido" width="20%">
+                    <p:column headerText="Perfil requerido" width="14%">
                         <h:outputText value="#{p.perfilRequerido}" style="word-break:break-word"/>
                     </p:column>
 
-                    <p:column headerText="Cupos disp." style="text-align:center" width="8%">
+                    <p:column headerText="Descripción" width="20%">
+                        <h:outputText value="#{admProyectos.resumirDescripcion(p.descripcion)}"
+                                      style="word-break:break-word"/>
+                    </p:column>
+
+                    <p:column headerText="Cupos disp." sortBy="#{p.cuposDisponibles}" style="text-align:center" width="7%">
                         <h:outputText value="#{p.cuposDisponibles}"/>
                     </p:column>
 
-                    <p:column headerText="Estado" sortBy="#{p.estado}" width="10%">
+                    <p:column headerText="Estado" sortBy="#{p.estado}" width="8%">
                         <h:outputText value="#{p.estado}"/>
                     </p:column>
 

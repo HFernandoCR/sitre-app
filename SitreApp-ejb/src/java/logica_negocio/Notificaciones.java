@@ -42,11 +42,18 @@ public class Notificaciones {
         return notificacionF.buscarPorUsuario(usuario, false);
     }
 
-    public void marcarLeida(Long idNotificacion) {
-        Notificacion n = notificacionF.find(idNotificacion);
-        if (n != null) {
-            n.setLeida(true);
-            notificacionF.edit(n);
+    public void marcarLeida(Long idNotificacion, Usuario solicitante) throws ReglaNegocioException {
+        if (solicitante == null) {
+            throw new ReglaNegocioException("Debes iniciar sesión.");
         }
+        Notificacion n = notificacionF.find(idNotificacion);
+        if (n == null) {
+            throw new ReglaNegocioException("La notificación no existe.");
+        }
+        if (!solicitante.equals(n.getIdUsuario())) {
+            throw new ReglaNegocioException("No tienes permiso para modificar esta notificación.");
+        }
+        n.setLeida(true);
+        notificacionF.edit(n);
     }
 }
