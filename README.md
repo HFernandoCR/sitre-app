@@ -131,7 +131,7 @@ asadmin create-jvm-options "-Dsitre.anteproyectos.dir=/ruta/a/la/carpeta"
 asadmin restart-domain domain1
 ```
 
-La aplicación no crea la carpeta: debe existir antes de subir archivos.
+Si la carpeta no existe, la aplicación la crea automáticamente al subir el primer archivo.
 
 ## Credenciales de prueba
 

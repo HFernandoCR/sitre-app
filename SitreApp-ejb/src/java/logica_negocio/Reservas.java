@@ -4,13 +4,21 @@ import acceso_datos.PeriodoResidenciaFacade;
 import acceso_datos.ProyectoFacade;
 import acceso_datos.ReservaFacade;
 import acceso_datos.UsuarioFacade;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.annotation.Resource;
 import javax.ejb.EJB;
 import javax.ejb.LocalBean;
 import javax.ejb.Schedule;
+import javax.ejb.SessionContext;
 import javax.ejb.Stateless;
+import javax.ejb.TransactionAttribute;
+import javax.ejb.TransactionAttributeType;
 import modelo.Estudiante;
 import modelo.PeriodoResidencia;
 import modelo.Proyecto;
@@ -21,6 +29,9 @@ import modelo.Usuario;
 @LocalBean
 public class Reservas {
 
+    private static final Logger LOG = Logger.getLogger(Reservas.class.getName());
+
+    @Resource private SessionContext ctx;
     @EJB private ReservaFacade reservaF;
     @EJB private ProyectoFacade proyectoF;
     @EJB private PeriodoResidenciaFacade periodoF;
@@ -124,12 +135,30 @@ public class Reservas {
     }
 
     public void confirmar(Long idReserva, Estudiante estudiante) throws ReglaNegocioException {
+        // Lectura previa sin bloqueo para poder invocar vencerUna (REQUIRES_NEW) sin autodeadlock.
+        Reserva previa = reservaF.find(idReserva);
+        if (previa == null) {
+            throw new ReglaNegocioException("La reserva no existe.");
+        }
+        if (!previa.getIdEstudiante().equals(estudiante)) {
+            throw new ReglaNegocioException("No puedes confirmar una reserva que no es tuya.");
+        }
+        if (!Constantes.RESERVA_ACTIVA.equals(previa.getEstatus())) {
+            throw new ReglaNegocioException(
+                "Solo se puede confirmar una reserva ACTIVA (estatus actual: "
+                + previa.getEstatus() + ").");
+        }
+        Date ahora = new Date();
+        if (previa.getFechaVencimiento() != null && previa.getFechaVencimiento().before(ahora)) {
+            ctx.getBusinessObject(Reservas.class).vencerUna(idReserva);
+            throw new ReglaNegocioException(
+                "Tu reserva venció el " + formatearFecha(previa.getFechaVencimiento())
+                + "; vuelve a reservar.");
+        }
+
         Reserva reserva = reservaF.buscarParaActualizar(idReserva);
         if (reserva == null) {
             throw new ReglaNegocioException("La reserva no existe.");
-        }
-        if (!reserva.getIdEstudiante().equals(estudiante)) {
-            throw new ReglaNegocioException("No puedes confirmar una reserva que no es tuya.");
         }
         if (!Constantes.RESERVA_ACTIVA.equals(reserva.getEstatus())) {
             throw new ReglaNegocioException(
@@ -138,7 +167,7 @@ public class Reservas {
         }
 
         reserva.setEstatus(Constantes.RESERVA_CONFIRMADA);
-        reserva.setFechaAutorizacion(new Date());
+        reserva.setFechaAutorizacion(ahora);
         reservaF.edit(reserva);
 
         Proyecto proyecto = reserva.getIdProyecto();
@@ -234,6 +263,9 @@ public class Reservas {
             throws ReglaNegocioException {
         verificarAdmin(solicitante);
 
+        if (idProyectoDestino == null) {
+            throw new ReglaNegocioException("Debes seleccionar un proyecto destino.");
+        }
         Reserva origen = reservaF.buscarParaActualizar(idReserva);
         if (origen == null) {
             throw new ReglaNegocioException("La reserva no existe.");
@@ -243,12 +275,23 @@ public class Reservas {
             throw new ReglaNegocioException(
                 "Solo se pueden reasignar reservas ACTIVA o CONFIRMADA.");
         }
-        if (origen.getIdProyecto().getIdProyecto().equals(idProyectoDestino)) {
+        Long idOrigen = origen.getIdProyecto().getIdProyecto();
+        if (idOrigen.equals(idProyectoDestino)) {
             throw new ReglaNegocioException(
                 "El proyecto destino es el mismo que el actual.");
         }
 
-        Proyecto destino = proyectoF.buscarParaActualizar(idProyectoDestino);
+        // Bloqueo en orden ascendente de idProyecto para evitar deadlocks entre reasignaciones concurrentes.
+        Proyecto pOrigen;
+        Proyecto destino;
+        if (idOrigen < idProyectoDestino) {
+            pOrigen = proyectoF.buscarParaActualizar(idOrigen);
+            destino = proyectoF.buscarParaActualizar(idProyectoDestino);
+        } else {
+            destino = proyectoF.buscarParaActualizar(idProyectoDestino);
+            pOrigen = proyectoF.buscarParaActualizar(idOrigen);
+        }
+
         if (destino == null) {
             throw new ReglaNegocioException("El proyecto destino no existe.");
         }
@@ -269,43 +312,33 @@ public class Reservas {
 
         origen.setEstatus(Constantes.RESERVA_CANCELADA);
         reservaF.edit(origen);
+        // Flush antes de insertar la nueva reserva para respetar uq_reserva_vigente.
+        reservaF.flush();
 
-        Proyecto pOrigen = proyectoF.buscarParaActualizar(
-            origen.getIdProyecto().getIdProyecto());
         pOrigen.setCuposDisponibles((short) (pOrigen.getCuposDisponibles() + 1));
         recalcularEstado(pOrigen);
         proyectoF.edit(pOrigen);
 
         Date ahora = new Date();
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(ahora);
+        cal.add(Calendar.DAY_OF_MONTH, Constantes.DIAS_VIGENCIA_RESERVA);
+
         Reserva nueva = new Reserva();
         nueva.setIdEstudiante(estudiante);
         nueva.setIdProyecto(destino);
         nueva.setIdPeriodo(prd);
         nueva.setFechaReserva(ahora);
+        nueva.setFechaVencimiento(cal.getTime());
         nueva.setEstatus(estatusOrigen);
-
-        if (Constantes.RESERVA_ACTIVA.equals(estatusOrigen)) {
-            Calendar cal = Calendar.getInstance();
-            cal.setTime(ahora);
-            cal.add(Calendar.DAY_OF_MONTH, Constantes.DIAS_VIGENCIA_RESERVA);
-            nueva.setFechaVencimiento(cal.getTime());
-        } else {
-            // CONFIRMADA: vencimiento heredado del origen, autorización = hoy.
-            nueva.setFechaVencimiento(origen.getFechaVencimiento());
+        if (Constantes.RESERVA_CONFIRMADA.equals(estatusOrigen)) {
             nueva.setFechaAutorizacion(ahora);
         }
         reservaF.create(nueva);
+        reservaF.flush();
 
-        // 3. Consumir cupo en proyecto destino (sin JPQL para evitar flush prematuro).
         destino.setCuposDisponibles((short) (destino.getCuposDisponibles() - 1));
-        if (!Constantes.ESTADO_RETIRADO.equals(destino.getEstado())) {
-            if (destino.getCuposDisponibles() > 0) {
-                destino.setEstado(Constantes.ESTADO_DISPONIBLE);
-            } else {
-                destino.setEstado(Constantes.RESERVA_ACTIVA.equals(estatusOrigen)
-                    ? Constantes.ESTADO_RESERVADO : Constantes.ESTADO_TOMADO);
-            }
-        }
+        recalcularEstado(destino);
         proyectoF.edit(destino);
 
         lnNotificaciones.notificar(estudiante.getUsuario(),
@@ -389,16 +422,19 @@ public class Reservas {
     @Schedule(hour = "*", minute = "*/15", second = "0", persistent = false)
     public void vencerReservas() {
         List<Reserva> vencidas = reservaF.buscarActivasVencidas();
+        Reservas self = ctx.getBusinessObject(Reservas.class);
         for (Reserva r : vencidas) {
             try {
-                vencerUna(r.getIdReserva());
+                self.vencerUna(r.getIdReserva());
             } catch (Exception e) {
-                // Si falla una, se continúa con las demás.
+                LOG.log(Level.SEVERE,
+                    "Error al vencer la reserva " + r.getIdReserva(), e);
             }
         }
     }
 
-    private void vencerUna(Long idReserva) {
+    @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
+    public void vencerUna(Long idReserva) {
         Reserva r = reservaF.buscarParaActualizar(idReserva);
         if (r == null || !Constantes.RESERVA_ACTIVA.equals(r.getEstatus())) return;
 
@@ -426,11 +462,19 @@ public class Reservas {
         if (Constantes.ESTADO_RETIRADO.equals(p.getEstado())) return;
         if (p.getCuposDisponibles() > 0) {
             p.setEstado(Constantes.ESTADO_DISPONIBLE);
-        } else if (reservaF.contarActivasPorProyecto(p) > 0) {
-            p.setEstado(Constantes.ESTADO_RESERVADO);
         } else {
-            p.setEstado(Constantes.ESTADO_TOMADO);
+            // Fija estado coherente con cupos=0 antes del JPQL para evitar violar proyecto_check1.
+            p.setEstado(Constantes.ESTADO_RESERVADO);
+            if (reservaF.contarActivasPorProyecto(p) == 0) {
+                p.setEstado(Constantes.ESTADO_TOMADO);
+            }
         }
+    }
+
+    private String formatearFecha(Date fecha) {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+        sdf.setTimeZone(TimeZone.getTimeZone("America/Mexico_City"));
+        return sdf.format(fecha);
     }
 
     private void verificarAdmin(Usuario u) throws ReglaNegocioException {

@@ -27,5 +27,14 @@ public class VersionProyectoFacade extends AbstractFacade<VersionProyecto> {
     public VersionProyectoFacade() {
         super(VersionProyecto.class);
     }
+
+    public short siguienteNumeroVersion(Long idProyecto) {
+        Number max = (Number) em.createQuery(
+            "SELECT MAX(v.versionProyectoPK.numeroVersion) FROM VersionProyecto v"
+            + " WHERE v.versionProyectoPK.idProyecto = :id")
+            .setParameter("id", idProyecto)
+            .getSingleResult();
+        return (short) (max == null ? 1 : max.intValue() + 1);
+    }
     
 }

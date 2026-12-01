@@ -7,13 +7,15 @@
       xmlns:p="http://primefaces.org/ui">
     <ui:composition template="/Plantillas/plantilla.xhtml">
 
-        <ui:define name="titulo">SITRE - Notificaciones</ui:define>
-
-        <ui:define name="contenido">
+        <ui:define name="metadata">
             <f:metadata>
                 <f:viewAction action="#{admSesion.verificarRol('ADMINISTRADOR','COORDINADOR','DOCENTE','ESTUDIANTE','ORGANIZACION')}"/>
             </f:metadata>
+        </ui:define>
 
+        <ui:define name="titulo">SITRE - Notificaciones</ui:define>
+
+        <ui:define name="contenido">
             <h:form id="formNotif">
                 <h2>Mis notificaciones</h2>
                 <p:dataTable value="#{admNotificaciones.notificaciones}" var="n"

@@ -7,13 +7,15 @@
       xmlns:p="http://primefaces.org/ui">
     <ui:composition template="/Plantillas/plantilla.xhtml">
 
-        <ui:define name="titulo">SITRE - Banco de proyectos</ui:define>
-
-        <ui:define name="contenido">
+        <ui:define name="metadata">
             <f:metadata>
                 <f:viewAction action="#{admSesion.verificarRol('ESTUDIANTE','ADMINISTRADOR','COORDINADOR')}"/>
             </f:metadata>
+        </ui:define>
 
+        <ui:define name="titulo">SITRE - Banco de proyectos</ui:define>
+
+        <ui:define name="contenido">
             <h:form id="formBanco">
                 <h2>Banco de proyectos</h2>
 
