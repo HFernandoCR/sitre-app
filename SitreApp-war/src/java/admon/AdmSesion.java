@@ -8,6 +8,7 @@ import javax.faces.context.FacesContext;
 import javax.inject.Named;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
+import logica_negocio.Constantes;
 import logica_negocio.ReglaNegocioException;
 import logica_negocio.Usuarios;
 import modelo.Docente;
@@ -53,13 +54,13 @@ public class AdmSesion implements Serializable {
     private void cargarSubentidad() {
         if (usuario == null) return;
         switch (usuario.getRol()) {
-            case "ESTUDIANTE":
+            case Constantes.ROL_ESTUDIANTE:
                 estudiante = lnUsuarios.getEstudiante(usuario.getIdUsuario());
                 break;
-            case "DOCENTE":
+            case Constantes.ROL_DOCENTE:
                 docente = lnUsuarios.getDocente(usuario.getIdUsuario());
                 break;
-            case "ORGANIZACION":
+            case Constantes.ROL_ORGANIZACION:
                 organizacion = lnUsuarios.getOrganizacion(usuario.getIdUsuario());
                 break;
             default:
@@ -108,7 +109,7 @@ public class AdmSesion implements Serializable {
     }
 
     public void refrescarEstudiante() {
-        if (usuario != null && "ESTUDIANTE".equals(usuario.getRol())) {
+        if (usuario != null && Constantes.ROL_ESTUDIANTE.equals(usuario.getRol())) {
             estudiante = lnUsuarios.getEstudiante(usuario.getIdUsuario());
         }
     }

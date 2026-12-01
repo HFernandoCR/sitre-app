@@ -7,8 +7,10 @@ body {
 .top {
     background-color: #3d6ea8;
     color: #ffffff;
-    text-align: center;
-    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 8px 12px;
 }
 
 .center_content {
@@ -30,13 +32,6 @@ body {
 .login td {
     border: 1px solid #ffffff;
     padding: 6px;
-}
-
-.top {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 8px 12px;
 }
 
 .logo {

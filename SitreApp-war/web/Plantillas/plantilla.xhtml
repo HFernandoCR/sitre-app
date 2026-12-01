@@ -28,21 +28,38 @@
                 <h:link value="Mi reserva"
                         outcome="/Vista/miReserva"
                         rendered="#{admSesion.esRol('ESTUDIANTE')}"/>
-                <!-- HU-04: enlace a miAnteproyecto se activa al crear Vista/miAnteproyecto.xhtml -->
+                <!-- Sprint 2 - HU-09 (ESTUDIANTE): cambiar rendered a #{admSesion.esRol('ESTUDIANTE')} al crear Vista/miAnteproyecto.xhtml -->
+                <h:link value="Mi anteproyecto"
+                        outcome="/Vista/miAnteproyecto"
+                        rendered="false"/>
                 <!-- Administrador -->
                 <h:link value="Panel de control" outcome="/Vista/panelControl"
                         rendered="#{admSesion.esRol('ADMINISTRADOR')}"/>
-                <!-- HU-07: Asignar revisor se activa al crear Vista/asignarRevisor.xhtml -->
+                <!-- Sprint 2 - HU-08 (ADMINISTRADOR): cambiar rendered a #{admSesion.esRol('ADMINISTRADOR')} al crear Vista/asignarRevisor.xhtml -->
+                <h:link value="Asignar revisor preliminar"
+                        outcome="/Vista/asignarRevisor"
+                        rendered="false"/>
                 <!-- Coordinador -->
-                <!-- HU-05: Elegibilidad se activa al crear Vista/elegibilidad.xhtml -->
-                <!-- HU-06: Periodo se activa al crear Vista/periodo.xhtml -->
+                <!-- Sprint 2 - HU-06 (COORDINADOR): cambiar rendered a #{admSesion.esRol('COORDINADOR')} al crear Vista/elegibilidad.xhtml -->
+                <h:link value="Validar elegibilidad"
+                        outcome="/Vista/elegibilidad"
+                        rendered="false"/>
+                <!-- Sprint 2 - HU-07 (COORDINADOR): cambiar rendered a #{admSesion.esRol('COORDINADOR')} al crear Vista/periodo.xhtml -->
+                <h:link value="Periodo de residencia"
+                        outcome="/Vista/periodo"
+                        rendered="false"/>
                 <!-- Docente -->
-                <!-- HU-08: Revisión de anteproyectos se activa al crear Vista/revisionAnteproyectos.xhtml -->
+                <!-- Sprint 2 - HU-10 (DOCENTE, revisor preliminar): cambiar rendered a #{admSesion.esRol('DOCENTE')} al crear Vista/revisionAnteproyectos.xhtml -->
+                <h:link value="Revisión de anteproyectos"
+                        outcome="/Vista/revisionAnteproyectos"
+                        rendered="false"/>
             </nav>
             <ui:fragment rendered="#{admSesion.usuario != null}">
                 <span class="usuario-info">
                     #{admSesion.nombreMostrado}
-                    <h:link value="Notificaciones" outcome="/Vista/notificaciones"/>
+                    <h:link id="linkNotificaciones"
+                            value="Notificaciones (#{admNotificaciones.conteoNoLeidas})"
+                            outcome="/Vista/notificaciones"/>
                     <h:form style="display:inline">
                         <h:commandLink value="Cerrar sesión" action="#{admSesion.cerrarSesion}"/>
                     </h:form>

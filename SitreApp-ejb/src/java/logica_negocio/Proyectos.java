@@ -26,16 +26,8 @@ public class Proyectos {
     @EJB private ReservaFacade reservaF;
     @EJB private VersionProyectoFacade versionF;
 
-    public List<Proyecto> getProyectos() {
-        return proyectoF.findAll();
-    }
-
     public List<Proyecto> getProyectosVigentes() {
         return proyectoF.buscarVigentes();
-    }
-
-    public Proyecto getProyecto(Long id) {
-        return proyectoF.find(id);
     }
 
     public List<Proyecto> getProyectosDeOrganizacion(Organizacion org) {

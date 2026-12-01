@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.ejb.EJBException;
 import javax.faces.application.FacesMessage;
@@ -26,14 +25,7 @@ public class AdmNotificaciones implements Serializable {
     @EJB private Notificaciones lnNotificaciones;
     @Inject private AdmSesion admSesion;
 
-    private List<Notificacion> notificaciones = new ArrayList<>();
-
-    @PostConstruct
-    public void init() {
-        if (admSesion.getUsuario() != null) {
-            notificaciones = lnNotificaciones.getTodas(admSesion.getUsuario());
-        }
-    }
+    private List<Notificacion> notificaciones;
 
     public void marcarLeida(Long idNotificacion) {
         try {
@@ -56,8 +48,18 @@ public class AdmNotificaciones implements Serializable {
     }
 
     public long getConteoNoLeidas() {
-        return notificaciones.stream().filter(n -> !n.getLeida()).count();
+        if (admSesion.getUsuario() == null) {
+            return 0;
+        }
+        return lnNotificaciones.contarNoLeidas(admSesion.getUsuario());
     }
 
-    public List<Notificacion> getNotificaciones() { return notificaciones; }
+    public List<Notificacion> getNotificaciones() {
+        if (notificaciones == null) {
+            notificaciones = admSesion.getUsuario() != null
+                ? lnNotificaciones.getTodas(admSesion.getUsuario())
+                : new ArrayList<>();
+        }
+        return notificaciones;
+    }
 }
