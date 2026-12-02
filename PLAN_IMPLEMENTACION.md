@@ -88,6 +88,8 @@ Normativa citada en las HU: TecNM (2015), numeral 12.4.4.5 (80 % de créditos, H
 | C5 | Los archivos (anteproyectos y documentos PDF) se guardan en disco fuera del proyecto; la base solo guarda el nombre del archivo. Carpetas configurables por propiedad del sistema; la aplicación las crea si no existen. |
 | C6 | El actor "Organización" se mantiene. El propio Tecnológico puede registrarse como organización si ofrece proyectos. |
 | C7 | Versionado de proyectos desde la HU-01 (ya hecho en el bloque A); la HU-13 lo consume. |
+| C8 | HU-06: el cambio de estatus de elegibilidad se notifica en cualquier sentido (también a APROBADO). Limitación: solo se valida el 80 % de créditos, uno de los cuatro requisitos del numeral 12.4.4.5; los otros tres no se validan en el prototipo. |
+| C9 | HU-06: cuando un estudiante pasa a NO_ELEGIBLE y tiene una reserva vigente: la ACTIVA se cancela automáticamente (libera el cupo, recalcula el estado del proyecto y notifica al estudiante, a la coordinación, a la organización del proyecto y a ADMINISTRADOR); la CONFIRMADA no se toca y se notifica a ADMINISTRADOR para que la libere o reasigne desde el panel (HU-05). Si el estudiante vuelve a APROBADO, la reserva cancelada no se restaura. Casos CP-22a y CP-22b. |
 
 ### 2.2 Pendientes: se aplica la propuesta mientras el equipo no diga otra cosa
 
@@ -101,6 +103,7 @@ Normativa citada en las HU: TecNM (2015), numeral 12.4.4.5 (80 % de créditos, H
 | P6 | Reparto de HU-11 a HU-21 (en el documento dicen "Por definir en el Sprint Planning"). | Sección 4. | Equipo |
 | P7 | Sección 3.6 del documento describe SPA con API REST; el sistema real es JSF con EJB. | Actualizar 3.6 en el documento y explicar en la sección 3.8.6 que los mensajes HTTP de las secuencias corresponden a acciones JSF. Ver Fase 10. | Equipo |
 | P8 | Competencia 5 (instrumentación didáctica): pruebas unitarias y de integración con reporte, y despliegue en la nube. | Pruebas como en la sección 3. Confirmar con el profesor si sigue pidiendo el despliegue en la nube. | Profesor |
+| P9 | Caché compartida de JPA: los cambios hechos directamente por SQL no se ven en la aplicación sin un refresh (afecta a las preparaciones y restauraciones de los casos de prueba). | Agregar `shared-cache-mode` con valor `NONE` en `persistence.xml`. No se aplica todavía; mientras tanto, redesplegar o reiniciar el dominio tras modificar datos por SQL. | Equipo |
 
 ---
 
