@@ -44,4 +44,17 @@ public class EstudianteFacade extends AbstractFacade<Estudiante> {
             .getResultList();
     }
 
+    // Busca al estudiante y lo vuelve a leer de la base con refresh.
+    // La caché compartida de EclipseLink no ve los cambios hechos por SQL
+    // o por otro sistema (por ejemplo, control escolar), así que find
+    // solo podría devolver un porcentaje de créditos viejo.
+    // Devuelve null si el estudiante no existe.
+    public Estudiante buscarActualizado(Long idUsuario) {
+        Estudiante e = em.find(Estudiante.class, idUsuario);
+        if (e != null) {
+            em.refresh(e);
+        }
+        return e;
+    }
+
 }
