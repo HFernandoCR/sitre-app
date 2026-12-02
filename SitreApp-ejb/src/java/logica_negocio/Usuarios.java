@@ -4,7 +4,6 @@ import acceso_datos.EstudianteFacade;
 import acceso_datos.DocenteFacade;
 import acceso_datos.OrganizacionFacade;
 import acceso_datos.UsuarioFacade;
-import java.util.List;
 import javax.ejb.EJB;
 import javax.ejb.LocalBean;
 import javax.ejb.Stateless;
@@ -41,9 +40,5 @@ public class Usuarios {
 
     public Organizacion getOrganizacion(Long idUsuario) {
         return organizacionF.find(idUsuario);
-    }
-
-    public List<Usuario> getUsuariosPorRol(String rol) {
-        return usuarioF.buscarPorRol(rol);
     }
 }

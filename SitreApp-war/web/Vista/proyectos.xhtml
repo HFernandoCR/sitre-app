@@ -132,11 +132,11 @@
                             <h:outputText value="#{admProyectos.proyectoSeleccionado.estado}"/>
                         </p:panelGrid>
 
-                        <!-- Botón Reservar: visible solo para estudiantes con elegibilidad aprobada y cupos disponibles.
+                        <!-- Botón Reservar: visible solo para estudiantes con elegibilidad aprobada, cupos disponibles y sin reserva activa o confirmada.
                              ajax="false" porque en caso de éxito navega a miReserva.xhtml;
                              en caso de error recarga el banco con el mensaje en el growl. -->
                         <p:commandButton value="Reservar este proyecto"
-                                         rendered="#{admSesion.esRol('ESTUDIANTE') and admSesion.estudiante.estatusElegibilidad == 'APROBADO' and admProyectos.proyectoSeleccionado.cuposDisponibles gt 0}"
+                                         rendered="#{admSesion.esRol('ESTUDIANTE') and admSesion.estudiante.estatusElegibilidad == 'APROBADO' and admProyectos.proyectoSeleccionado.cuposDisponibles gt 0 and admReservas.reservaActual == null}"
                                          action="#{admReservas.reservar(admProyectos.proyectoSeleccionado.idProyecto)}"
                                          ajax="false"
                                          style="margin-top:10px"/>

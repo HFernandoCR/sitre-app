@@ -68,11 +68,8 @@ public class AdmProyectos implements Serializable {
         return campo != null && campo.toLowerCase(loc).contains(q);
     }
 
-    public Proyecto getProyecto() { return proyecto; }
-    public void setProyecto(Proyecto proyecto) { this.proyecto = proyecto; }
     public Proyecto getProyectoSeleccionado() { return proyecto; }
     public List<Proyecto> getProyectos() { return proyectos; }
-    public void setProyectos(List<Proyecto> proyectos) { this.proyectos = proyectos; }
     public List<Proyecto> getProyectosFiltrados() { return proyectosFiltrados; }
     public void setProyectosFiltrados(List<Proyecto> proyectosFiltrados) { this.proyectosFiltrados = proyectosFiltrados; }
 }

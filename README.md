@@ -23,7 +23,7 @@ Los pasos van en este orden.
    docker compose up -d
    ```
 
-   Levanta PostgreSQL 16 en el puerto 5432 con el usuario `sitre_app`, la contraseña `admin12` y la base `sitre`, y carga en orden `setup/sitre_esquema_postgresql16.sql`, `setup/sitre_datos_prueba.sql` y `setup/sitre_datos_prueba_c4.sql`. Los datos persisten en el volumen `sitre_pgdata`.
+   Levanta PostgreSQL 16 en el puerto 5432 con el usuario `sitre_app`, la contraseña `admin12` y la base `sitre`, y carga en orden `setup/sitre_esquema_postgresql16.sql`, `setup/sitre_datos_prueba.sql`, `setup/sitre_datos_prueba_c4.sql` y `setup/sitre_datos_prueba_sprint2.sql`. Los datos persisten en el volumen `sitre_pgdata`.
 
    Los scripts de `docker-entrypoint-initdb.d` solo se ejecutan la primera vez, cuando el volumen está vacío. Para borrar los datos y volver a cargarlos desde cero:
 
@@ -44,6 +44,7 @@ Los pasos van en este orden.
    1. `setup/sitre_esquema_postgresql16.sql`: tablas, tipos enumerados e índices.
    2. Datos de prueba, a elegir uno: `setup/sitre_datos_prueba.sql` (básicos) o `setup/sitre_datos_prueba_ampliados.sql` (incluye los básicos y agrega más registros).
    3. `setup/sitre_datos_prueba_c4.sql`: deja contraseñas conocidas para iniciar sesión.
+   4. `setup/sitre_datos_prueba_sprint2.sql`: agrega los datos de prueba del Sprint 2 (HU-06 a HU-10).
 
    PowerShell:
 
@@ -52,6 +53,7 @@ Los pasos van en este orden.
    psql -U sitre_app -d sitre -f setup/sitre_esquema_postgresql16.sql
    psql -U sitre_app -d sitre -f setup/sitre_datos_prueba.sql
    psql -U sitre_app -d sitre -f setup/sitre_datos_prueba_c4.sql
+   psql -U sitre_app -d sitre -f setup/sitre_datos_prueba_sprint2.sql
    ```
 
    Bash:
@@ -61,6 +63,7 @@ Los pasos van en este orden.
    psql -U sitre_app -d sitre -f setup/sitre_esquema_postgresql16.sql
    psql -U sitre_app -d sitre -f setup/sitre_datos_prueba.sql
    psql -U sitre_app -d sitre -f setup/sitre_datos_prueba_c4.sql
+   psql -U sitre_app -d sitre -f setup/sitre_datos_prueba_sprint2.sql
    ```
 
    Los scripts de datos se pueden ejecutar más de una vez sin duplicar registros.

@@ -37,7 +37,7 @@
                         <p:commandButton value="Marcar leída"
                                          rendered="#{!n.leida}"
                                          action="#{admNotificaciones.marcarLeida(n.idNotificacion)}"
-                                         update="formNotif :mensajes"/>
+                                         update="formNotif :mensajes :linkNotificaciones"/>
                     </p:column>
                 </p:dataTable>
             </h:form>

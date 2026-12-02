@@ -86,5 +86,14 @@ echo "Generado: $(pwd)/dist/SitreApp.ear"
 
 if [ "$DEPLOY" -eq 1 ]; then
   [ -x "$PAYARA_HOME/bin/asadmin" ] || die "no se encontro $PAYARA_HOME/bin/asadmin."
-  "$PAYARA_HOME/bin/asadmin" deploy --force=true dist/SitreApp.ear
+  ASADMIN="$PAYARA_HOME/bin/asadmin"
+  # Un redeploy con --force no siempre libera el modulo web anterior y el
+  # deploy falla con "Virtual server server already has a web module
+  # SitreApp-war.war loaded at /SitreApp-war". Por eso se quita primero
+  # cualquier aplicacion SitreApp* y despues se despliega de nuevo.
+  for app in $("$ASADMIN" list-applications 2>/dev/null | awk '/^SitreApp/ {print $1}'); do
+    "$ASADMIN" undeploy "$app"
+  done
+  "$ASADMIN" deploy --name SitreApp dist/SitreApp.ear
+  echo "Desplegado. Si la aplicacion muestra clases anteriores, reinicia el dominio: $ASADMIN restart-domain"
 fi

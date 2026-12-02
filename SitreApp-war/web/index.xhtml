@@ -28,24 +28,37 @@
                 <ui:fragment rendered="#{admSesion.esRol('ESTUDIANTE')}">
                     <p>Consulta el banco de proyectos disponibles y gestiona tu trámite.</p>
                     <h:link value="Banco de proyectos" outcome="/Vista/proyectos"/>
+                    <!-- Sprint 2 - HU-09 (ESTUDIANTE): cambiar rendered a true al crear Vista/miAnteproyecto.xhtml -->
+                    <h:link value="Mi anteproyecto" outcome="/Vista/miAnteproyecto"
+                            rendered="false" style="margin-left:12px"/>
                 </ui:fragment>
 
                 <!-- Administrador -->
                 <ui:fragment rendered="#{admSesion.esRol('ADMINISTRADOR')}">
                     <p>Administra proyectos, reservas y asignaciones de docentes.</p>
                     <h:link value="Panel de control" outcome="/Vista/panelControl"/>
+                    <!-- Sprint 2 - HU-08 (ADMINISTRADOR): cambiar rendered a true al crear Vista/asignarRevisor.xhtml -->
+                    <h:link value="Asignar revisor preliminar" outcome="/Vista/asignarRevisor"
+                            rendered="false" style="margin-left:12px"/>
                 </ui:fragment>
 
                 <!-- Coordinador -->
                 <ui:fragment rendered="#{admSesion.esRol('COORDINADOR')}">
                     <p>Valida la elegibilidad de estudiantes y configura el periodo de residencia.</p>
-                    <h:link value="Validar elegibilidad" outcome="/Vista/elegibilidad"/>
+                    <!-- Sprint 2 - HU-06 (COORDINADOR): cambiar rendered a true al crear Vista/elegibilidad.xhtml -->
+                    <h:link value="Validar elegibilidad" outcome="/Vista/elegibilidad"
+                            rendered="false"/>
+                    <!-- Sprint 2 - HU-07 (COORDINADOR): cambiar rendered a true al crear Vista/periodo.xhtml -->
+                    <h:link value="Periodo de residencia" outcome="/Vista/periodo"
+                            rendered="false" style="margin-left:12px"/>
                 </ui:fragment>
 
                 <!-- Docente -->
                 <ui:fragment rendered="#{admSesion.esRol('DOCENTE')}">
                     <p>Revisa los anteproyectos asignados.</p>
-                    <h:link value="Revisión de anteproyectos" outcome="/Vista/revisionAnteproyectos"/>
+                    <!-- Sprint 2 - HU-10 (DOCENTE, revisor preliminar): cambiar rendered a true al crear Vista/revisionAnteproyectos.xhtml -->
+                    <h:link value="Revisión de anteproyectos" outcome="/Vista/revisionAnteproyectos"
+                            rendered="false"/>
                 </ui:fragment>
             </div>
         </ui:define>

@@ -34,4 +34,11 @@ public class NotificacionFacade extends AbstractFacade<Notificacion> {
                  .setParameter("usuario", usuario)
                  .getResultList();
     }
+
+    public long contarNoLeidas(Usuario usuario) {
+        return (long) em.createQuery(
+            "SELECT COUNT(n) FROM Notificacion n WHERE n.idUsuario = :usuario AND n.leida = false")
+            .setParameter("usuario", usuario)
+            .getSingleResult();
+    }
 }
