@@ -53,9 +53,13 @@ Detente.
 | Parte | Estado |
 |---|---|
 | HU-01 a HU-05 (Sprint 1) | Implementadas, probadas (CP-01 a CP-18) y presentadas al profesor el 26 nov 2026. Etiqueta `c4-entrega`. |
-| Correcciones de la auditoría | Bloque A hecho en local (commit `717366d`): propiedad y estado en `modificar`, versionado HU-01, `reasignar`, vencimiento en transacción propia, verificación de rol en las páginas. Bloques B (seguridad), C (limpieza) y D (datos del Sprint 2) en curso. |
+| JUnit y pruebas | JUnit 4 configurado en SitreApp-ejb, Reglas.estadoProyecto y ReglasTest (PR #9); ejecución con build-headless.sh --test y setup/casos_de_prueba.md (PR #10 y #11). ReglasTest con 9 pruebas tras el PR #17. |
+| Correcciones de la auditoría | Bloques A (PR #12), B, C y D (PR #13 a #16) integrados en main, incluidas las constantes y los datos del Sprint 2. Cierre del Sprint 1 con la decisión P2 y casos CP-06 a CP-18 con capturas (PR #17); redespliegue y botón Reservar (PR #18). main protegida en GitHub (cambios solo por pull request). |
+| Sprint 2 | Hito "Sprint 2 (HU-06 a HU-10)" con las issues #1 a #8 (sección 4.1). Issue #3 cerrada por el PR #17. |
 | Base de datos | 12 tablas, 9 enumerados y la vista `v_carga_docente`. Ya soporta todas las HU hasta la 21; no hace falta cambiar el esquema. |
 | Entidades y fachadas | Las 13 entidades y sus fachadas existen. Faltan consultas específicas por HU (se indican en cada una). |
+
+Tabla actualizada el 2 de diciembre de 2026.
 
 ### 1.2 Reglas de negocio de la entrevista (fuente primaria)
 
