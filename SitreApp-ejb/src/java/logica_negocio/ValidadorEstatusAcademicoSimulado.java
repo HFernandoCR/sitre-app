@@ -8,7 +8,9 @@ import modelo.Estudiante;
 
 /**
  * Simula la consulta a control escolar leyendo estudiante.porcentaje_creditos.
- * Se lee de la base (no del objeto recibido) para ver los cambios hechos por SQL.
+ * Usa EstudianteFacade.buscarActualizado, que refresca desde la base, porque
+ * la caché compartida de EclipseLink no ve los cambios hechos por SQL o por
+ * otro sistema (criterio 4 de la HU-06, CP-21).
  */
 @Stateless
 public class ValidadorEstatusAcademicoSimulado implements ValidadorEstatusAcademico {
@@ -20,7 +22,7 @@ public class ValidadorEstatusAcademicoSimulado implements ValidadorEstatusAcadem
         if (estudiante == null || estudiante.getIdUsuario() == null) {
             return null;
         }
-        Estudiante actual = estudianteF.find(estudiante.getIdUsuario());
+        Estudiante actual = estudianteF.buscarActualizado(estudiante.getIdUsuario());
         return actual == null ? null : actual.getPorcentajeCreditos();
     }
 }
