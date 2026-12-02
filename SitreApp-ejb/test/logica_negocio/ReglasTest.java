@@ -79,4 +79,29 @@ public class ReglasTest {
     public void esElegibleRechazaPorcentajeNulo() {
         Reglas.esElegible(null, new java.math.BigDecimal("80.00"));
     }
+
+    @Test
+    public void reservaActivaDeNoElegibleSeCancela() {
+        assertEquals(Constantes.ACCION_RESERVA_CANCELAR,
+            Reglas.accionReservaPorNoElegible(Constantes.RESERVA_ACTIVA));
+    }
+
+    @Test
+    public void reservaConfirmadaDeNoElegibleSoloAlerta() {
+        assertEquals(Constantes.ACCION_RESERVA_ALERTAR,
+            Reglas.accionReservaPorNoElegible(Constantes.RESERVA_CONFIRMADA));
+    }
+
+    @Test
+    public void sinReservaNoHayAccion() {
+        assertEquals(Constantes.ACCION_RESERVA_NINGUNA, Reglas.accionReservaPorNoElegible(null));
+    }
+
+    @Test
+    public void reservaCanceladaOVencidaNoTieneAccion() {
+        assertEquals(Constantes.ACCION_RESERVA_NINGUNA,
+            Reglas.accionReservaPorNoElegible(Constantes.RESERVA_CANCELADA));
+        assertEquals(Constantes.ACCION_RESERVA_NINGUNA,
+            Reglas.accionReservaPorNoElegible(Constantes.RESERVA_VENCIDA));
+    }
 }

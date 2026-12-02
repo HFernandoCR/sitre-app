@@ -25,6 +25,11 @@ public final class Constantes {
     public static final String RESERVA_CANCELADA  = "CANCELADA";
     public static final String RESERVA_VENCIDA    = "VENCIDA";
 
+    // Acción sobre la reserva de quien pasa a NO_ELEGIBLE (HU-06, decisión C9)
+    public static final String ACCION_RESERVA_CANCELAR = "CANCELAR";
+    public static final String ACCION_RESERVA_ALERTAR  = "ALERTAR";
+    public static final String ACCION_RESERVA_NINGUNA  = "NINGUNA";
+
     // Estatus de elegibilidad
     public static final String ELEGIBILIDAD_PENDIENTE    = "PENDIENTE";
     public static final String ELEGIBILIDAD_APROBADO     = "APROBADO";
