@@ -2,6 +2,7 @@ package logica_negocio;
 
 import acceso_datos.EstudianteFacade;
 import acceso_datos.PeriodoResidenciaFacade;
+import acceso_datos.ReservaFacade;
 import java.math.BigDecimal;
 import java.util.List;
 import javax.ejb.EJB;
@@ -9,6 +10,7 @@ import javax.ejb.LocalBean;
 import javax.ejb.Stateless;
 import modelo.Estudiante;
 import modelo.PeriodoResidencia;
+import modelo.Reserva;
 import modelo.Usuario;
 
 @Stateless
@@ -19,6 +21,8 @@ public class Estudiantes {
     @EJB private PeriodoResidenciaFacade periodoF;
     @EJB private ValidadorEstatusAcademico validador;
     @EJB private Notificaciones lnNotificaciones;
+    @EJB private ReservaFacade reservaF;
+    @EJB private Reservas lnReservas;
 
     // Devuelve el estatus resultante.
     public String validarElegibilidad(Long idEstudiante, Usuario solicitante)
@@ -100,8 +104,25 @@ public class Estudiantes {
                 + estudiante.getNumeroControl() + ") quedó NO ELEGIBLE: " + detalle + ".";
             lnNotificaciones.notificarRol(Constantes.ROL_COORDINADOR, aviso);
             lnNotificaciones.notificarRol(Constantes.ROL_ADMINISTRADOR, aviso);
+            manejarReservaVigente(estudiante);
         }
         return nuevo;
+    }
+
+    // Decisión C9: la ACTIVA se cancela; la CONFIRMADA se conserva y se avisa al administrador.
+    private void manejarReservaVigente(Estudiante estudiante) throws ReglaNegocioException {
+        Reserva vigente = reservaF.buscarActivaOConfirmada(estudiante);
+        String accion = Reglas.accionReservaPorNoElegible(
+            vigente == null ? null : vigente.getEstatus());
+        if (Constantes.ACCION_RESERVA_CANCELAR.equals(accion)) {
+            lnReservas.cancelarPorPerdidaElegibilidad(vigente);
+        } else if (Constantes.ACCION_RESERVA_ALERTAR.equals(accion)) {
+            lnNotificaciones.notificarRol(Constantes.ROL_ADMINISTRADOR,
+                "El estudiante " + estudiante.getNombre() + " ("
+                + estudiante.getNumeroControl() + ") perdió la elegibilidad y tiene una reserva"
+                + " CONFIRMADA en \"" + vigente.getIdProyecto().getTitulo() + "\". Puedes"
+                + " liberarla o reasignarla desde el panel de control.");
+        }
     }
 
     private Estudiante buscar(Long idEstudiante) throws ReglaNegocioException {
