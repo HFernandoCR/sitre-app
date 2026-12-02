@@ -92,6 +92,8 @@ public class Reservas {
 
         proyecto.setCuposDisponibles((short) (proyecto.getCuposDisponibles() - 1));
         boolean retirado = Constantes.ESTADO_RETIRADO.equals(proyecto.getEstado());
+        // Sin consulta a la BD: evita un flush prematuro que viola proyecto_check1.
+        // reservar() siempre crea una reserva ACTIVA, por eso se pasa 1 activa.
         proyecto.setEstado(Reglas.estadoProyecto(proyecto.getCuposDisponibles(), 1L, retirado));
         proyectoF.edit(proyecto);
 
@@ -335,7 +337,6 @@ public class Reservas {
         nueva.setFechaReserva(ahora);
         nueva.setFechaVencimiento(cal.getTime());
         nueva.setEstatus(estatusOrigen);
-        
         reservaF.create(nueva);
         reservaF.flush();
 

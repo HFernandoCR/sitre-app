@@ -24,6 +24,7 @@ public class ReglasTest {
     public void retiradoPrevaleceSobreCupoYReservas() {
         assertEquals(Constantes.ESTADO_RETIRADO, Reglas.estadoProyecto(3, 2, true));
     }
+
     @Test
     public void reservarUltimoCupoCambiaDeDisponibleAReservado() {
         // Proyecto con 2 cupos: primera reserva deja 1 cupo -> sigue DISPONIBLE
@@ -51,8 +52,8 @@ public class ReglasTest {
     }
 
     @Test
-    public void vencerReservaLiberaCupoYRegresaADisponible() {
-        // Estaba RESERVADO (0 cupos, 1 activa); al vencer recupera 1 cupo y 0 activas -> DISPONIBLE
-        assertEquals(Constantes.ESTADO_DISPONIBLE, Reglas.estadoProyecto(1, 0, false));
+    public void vencerUnaDeDosReservasConCupoAgotadoRegresaADisponible() {
+        // Estaba RESERVADO (0 cupos, 2 activas); vence una: 1 cupo y 1 activa -> DISPONIBLE
+        assertEquals(Constantes.ESTADO_DISPONIBLE, Reglas.estadoProyecto(1, 1, false));
     }
 }
