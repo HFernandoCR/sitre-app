@@ -4,11 +4,11 @@ Los pasos y resultados esperados reflejan las validaciones de negocio del Sprint
 
 | CP | HU | Criterio que comprueba | Usuario | Pasos | Resultado esperado | Resultado obtenido | Captura |
 |---|---|---|---|---|---|---|---|
-| CP-01 | HU-01 | Registrar un proyecto nuevo | empresa1@sitre.test | Entrar como empresa1 y registrar un proyecto con cupos = 3 | Mensaje de confirmación y el proyecto aparece en su tabla | Aprobado | |
-| CP-02 | HU-01 | Validar cupos fuera del rango permitido | empresa1@sitre.test | Como empresa1, intentar registrar con cupos = 0 o el correo vacío | Rechaza y muestra el motivo | Aprobado | |
-| CP-03 | HU-01 | Modificar un proyecto existente | empresa1@sitre.test | Como empresa1, editar el proyecto nuevo y cambiar el título | Se actualiza | Aprobado | |
-| CP-04 | HU-02 | Consultar el banco con filtros, orden y paginación | estudiante1@sitre.test | Como estudiante1, entrar al banco | Aparece el proyecto nuevo y funcionan filtros, orden y paginación | Aprobado | |
-| CP-05 | HU-02 | Ver el detalle de un proyecto | estudiante1@sitre.test | Como estudiante1, abrir "Ver detalle" | Muestra el detalle completo | Aprobado | |
+| CP-01 | HU-01 | Registrar un proyecto nuevo | empresa1@sitre.test | Entrar como empresa1 y registrar un proyecto con cupos = 3 | Mensaje de confirmación y el proyecto aparece en su tabla | Aprobado | capturas/CP-01_registrar_proyecto.png |
+| CP-02 | HU-01 | Validar cupos fuera del rango permitido | empresa1@sitre.test | Como empresa1, intentar registrar con cupos = 0 o el correo vacío | Rechaza y muestra el motivo | Aprobado | capturas/CP-02_rechazo_cupos_cero.png |
+| CP-03 | HU-01 | Modificar un proyecto existente | empresa1@sitre.test | Como empresa1, editar el proyecto nuevo y cambiar el título | Se actualiza | Aprobado | capturas/CP-03_modificar_proyecto.png |
+| CP-04 | HU-02 | Consultar el banco con filtros, orden y paginación | estudiante1@sitre.test | Como estudiante1, entrar al banco | Aparece el proyecto nuevo y funcionan filtros, orden y paginación | Aprobado | capturas/CP-04_banco_filtros.png |
+| CP-05 | HU-02 | Ver el detalle de un proyecto | estudiante1@sitre.test | Como estudiante1, abrir "Ver detalle" | Muestra el detalle completo | Aprobado | capturas/CP-05_detalle_proyecto.png |
 | CP-06 | HU-03 | Reservar un proyecto | estudiante1@sitre.test | Entrar al banco de proyectos, seleccionar un proyecto disponible y hacer clic en "Reservar" | Reserva en estatus ACTIVA, con folio, fecha de reserva y vencimiento a 3 días | Aprobado | capturas/CP-06_reserva_activa.png |
 | CP-07 | HU-03 | Rechazar una segunda reserva | estudiante1@sitre.test | Con una reserva ACTIVA o CONFIRMADA vigente, abrir el detalle de otro proyecto con cupo en el banco | El detalle no muestra el botón Reservar. Si la petición se fuerza, el EJB la rechaza con el mensaje "Ya tienes una reserva activa o confirmada. No puedes reservar otro proyecto." | Aprobado | capturas/CP-07a_rechazo_ejb.png, capturas/CP-07b_detalle_sin_boton.png |
 | CP-08 | HU-03 | Estudiante no elegible sin opción de reservar | estudiante2@sitre.test | Entrar al banco de proyectos con un estudiante en estatus PENDIENTE | Un estudiante con elegibilidad PENDIENTE no tiene la opción de reservar | Aprobado | capturas/CP-08_sin_boton_reservar_pendiente.png |
