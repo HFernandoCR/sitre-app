@@ -91,12 +91,10 @@ public class Reservas {
         reservaF.create(reserva);
 
         proyecto.setCuposDisponibles((short) (proyecto.getCuposDisponibles() - 1));
-        // Sin consulta a la BD: evita flush prematuro que viola proyecto_check1.
-        // reservar() siempre crea ACTIVA, por eso cupos=0 implica RESERVADO.
-        if (!Constantes.ESTADO_RETIRADO.equals(proyecto.getEstado())) {
-            proyecto.setEstado(proyecto.getCuposDisponibles() > 0
-                ? Constantes.ESTADO_DISPONIBLE : Constantes.ESTADO_RESERVADO);
-        }
+        boolean retirado = Constantes.ESTADO_RETIRADO.equals(proyecto.getEstado());
+        // Sin consulta a la BD: evita un flush prematuro que viola proyecto_check1.
+        // reservar() siempre crea una reserva ACTIVA, por eso se pasa 1 activa.
+        proyecto.setEstado(Reglas.estadoProyecto(proyecto.getCuposDisponibles(), 1L, retirado));
         proyectoF.edit(proyecto);
 
         lnNotificaciones.notificar(estudianteActual.getUsuario(),
@@ -176,7 +174,6 @@ public class Reservas {
         }
 
         reserva.setEstatus(Constantes.RESERVA_CONFIRMADA);
-        reserva.setFechaAutorizacion(ahora);
         reservaF.edit(reserva);
 
         Proyecto proyecto = reserva.getIdProyecto();
@@ -340,9 +337,6 @@ public class Reservas {
         nueva.setFechaReserva(ahora);
         nueva.setFechaVencimiento(cal.getTime());
         nueva.setEstatus(estatusOrigen);
-        if (Constantes.RESERVA_CONFIRMADA.equals(estatusOrigen)) {
-            nueva.setFechaAutorizacion(ahora);
-        }
         reservaF.create(nueva);
         reservaF.flush();
 
@@ -469,16 +463,14 @@ public class Reservas {
 
     // No llama a proyectoF.edit; el caller lo hace.
     private void recalcularEstado(Proyecto p) {
-        if (Constantes.ESTADO_RETIRADO.equals(p.getEstado())) return;
-        if (p.getCuposDisponibles() > 0) {
-            p.setEstado(Constantes.ESTADO_DISPONIBLE);
-        } else {
+        boolean retirado = Constantes.ESTADO_RETIRADO.equals(p.getEstado());
+        long activas = 0L;
+        if (!retirado && p.getCuposDisponibles() == 0) {
             // Fija estado coherente con cupos=0 antes del JPQL para evitar violar proyecto_check1.
             p.setEstado(Constantes.ESTADO_RESERVADO);
-            if (reservaF.contarActivasPorProyecto(p) == 0) {
-                p.setEstado(Constantes.ESTADO_TOMADO);
-            }
+            activas = reservaF.contarActivasPorProyecto(p);
         }
+        p.setEstado(Reglas.estadoProyecto(p.getCuposDisponibles(), activas, retirado));
     }
 
     private String formatearFecha(Date fecha) {

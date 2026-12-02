@@ -56,13 +56,6 @@
                         </h:outputText>
                         <h:outputText value="—"
                                       rendered="#{admReservas.reservaActual.estatus != 'ACTIVA'}"/>
-
-                        <h:outputText value="Fecha de confirmación:"
-                                      rendered="#{admReservas.reservaActual.estatus == 'CONFIRMADA'}"/>
-                        <h:outputText value="#{admReservas.reservaActual.fechaAutorizacion}"
-                                      rendered="#{admReservas.reservaActual.estatus == 'CONFIRMADA'}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/>
-                        </h:outputText>
                     </p:panelGrid>
 
                     <!-- Botones solo cuando la reserva está ACTIVA -->

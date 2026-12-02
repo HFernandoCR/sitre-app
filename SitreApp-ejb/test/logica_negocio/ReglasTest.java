@@ -24,4 +24,36 @@ public class ReglasTest {
     public void retiradoPrevaleceSobreCupoYReservas() {
         assertEquals(Constantes.ESTADO_RETIRADO, Reglas.estadoProyecto(3, 2, true));
     }
+
+    @Test
+    public void reservarUltimoCupoCambiaDeDisponibleAReservado() {
+        // Proyecto con 2 cupos: primera reserva deja 1 cupo -> sigue DISPONIBLE
+        assertEquals(Constantes.ESTADO_DISPONIBLE, Reglas.estadoProyecto(1, 1, false));
+        // Segunda reserva agota cupos con 2 activas -> pasa a RESERVADO
+        assertEquals(Constantes.ESTADO_RESERVADO, Reglas.estadoProyecto(0, 2, false));
+    }
+
+    @Test
+    public void confirmarUnicaReservaCambiaDeReservadoATomado() {
+        // Sin cupos libres y la reserva activa pasa a CONFIRMADA (0 activas) -> TOMADO
+        assertEquals(Constantes.ESTADO_TOMADO, Reglas.estadoProyecto(0, 0, false));
+    }
+
+    @Test
+    public void confirmarUnaDeDosReservasMantieneReservado() {
+        // Dos cupos agotados: uno confirma, pero sigue 1 reserva activa pendiente -> RESERVADO
+        assertEquals(Constantes.ESTADO_RESERVADO, Reglas.estadoProyecto(0, 1, false));
+    }
+
+    @Test
+    public void cancelarReservaLiberaCupoYRegresaADisponible() {
+        // Estaba RESERVADO (0 cupos, 1 activa); al cancelar recupera 1 cupo y 0 activas -> DISPONIBLE
+        assertEquals(Constantes.ESTADO_DISPONIBLE, Reglas.estadoProyecto(1, 0, false));
+    }
+
+    @Test
+    public void vencerUnaDeDosReservasConCupoAgotadoRegresaADisponible() {
+        // Estaba RESERVADO (0 cupos, 2 activas); vence una: 1 cupo y 1 activa -> DISPONIBLE
+        assertEquals(Constantes.ESTADO_DISPONIBLE, Reglas.estadoProyecto(1, 1, false));
+    }
 }
