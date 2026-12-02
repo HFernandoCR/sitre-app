@@ -77,6 +77,7 @@ public class Proyectos {
                 + ocupados + ").");
         }
         long activas = nuevosDisponibles == 0 ? reservaF.contarActivasPorProyecto(actual) : 0;
+        boolean retirado = Constantes.ESTADO_RETIRADO.equals(actual.getEstado());
 
         boolean requiereVersion = !Objects.equals(actual.getTitulo(), p.getTitulo())
                 || !Objects.equals(actual.getDescripcion(), p.getDescripcion())
@@ -91,12 +92,9 @@ public class Proyectos {
         actual.setCorreoAsesorExterno(p.getCorreoAsesorExterno());
         actual.setCuposTotales(p.getCuposTotales());
         actual.setCuposDisponibles((short) nuevosDisponibles);
-        if (nuevosDisponibles > 0) {
-            actual.setEstado(Constantes.ESTADO_DISPONIBLE);
-        } else {
-            actual.setEstado(activas > 0
-                ? Constantes.ESTADO_RESERVADO : Constantes.ESTADO_TOMADO);
-        }
+        // El estado se calcula con las consultas ya hechas: sin consultas tras mutar
+        // la entidad, no hay flush prematuro que viole proyecto_check1.
+        actual.setEstado(Reglas.estadoProyecto(nuevosDisponibles, activas, retirado));
         proyectoF.edit(actual);
 
         if (requiereVersion) {
