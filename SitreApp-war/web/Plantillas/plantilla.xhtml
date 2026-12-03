@@ -40,10 +40,9 @@
                         outcome="/Vista/asignarRevisor"
                         rendered="false"/>
                 <!-- Coordinador -->
-                <!-- Sprint 2 - HU-06 (COORDINADOR): cambiar rendered a #{admSesion.esRol('COORDINADOR')} al crear Vista/elegibilidad.xhtml -->
                 <h:link value="Validar elegibilidad"
                         outcome="/Vista/elegibilidad"
-                        rendered="false"/>
+                        rendered="#{admSesion.esRol('COORDINADOR')}"/>
                 <!-- Sprint 2 - HU-07 (COORDINADOR): cambiar rendered a #{admSesion.esRol('COORDINADOR')} al crear Vista/periodo.xhtml -->
                 <h:link value="Periodo de residencia"
                         outcome="/Vista/periodo"

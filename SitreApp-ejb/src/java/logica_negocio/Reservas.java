@@ -141,6 +141,46 @@ public class Reservas {
             "Una reserva del proyecto \"" + pLock.getTitulo() + "\" fue cancelada.");
     }
 
+    // HU-06 (decisión C9): lo invoca el sistema desde Estudiantes cuando el estudiante
+    // pasa a NO_ELEGIBLE; no verifica rol. Participa en la transacción del llamador.
+    public void cancelarPorPerdidaElegibilidad(Reserva r) throws ReglaNegocioException {
+        if (r == null) {
+            throw new ReglaNegocioException("La reserva no existe.");
+        }
+        Reserva reserva = reservaF.buscarParaActualizar(r.getIdReserva());
+        if (reserva == null) {
+            throw new ReglaNegocioException("La reserva no existe.");
+        }
+        if (!Constantes.RESERVA_ACTIVA.equals(reserva.getEstatus())) {
+            throw new ReglaNegocioException(
+                "Solo se cancela por pérdida de elegibilidad una reserva ACTIVA (estatus actual: "
+                + reserva.getEstatus() + ").");
+        }
+
+        reserva.setEstatus(Constantes.RESERVA_CANCELADA);
+        reservaF.edit(reserva);
+
+        Proyecto pLock = proyectoF.buscarParaActualizar(
+            reserva.getIdProyecto().getIdProyecto());
+        pLock.setCuposDisponibles((short) (pLock.getCuposDisponibles() + 1));
+        recalcularEstado(pLock);
+        proyectoF.edit(pLock);
+
+        Estudiante estudiante = reserva.getIdEstudiante();
+        lnNotificaciones.notificar(estudiante.getUsuario(),
+            "Tu reserva para \"" + pLock.getTitulo()
+            + "\" fue cancelada porque perdiste la elegibilidad.");
+        String aviso = "La reserva de " + estudiante.getNombre() + " ("
+            + estudiante.getNumeroControl() + ") en \"" + pLock.getTitulo()
+            + "\" fue cancelada porque el estudiante perdió la elegibilidad.";
+        lnNotificaciones.notificarRol(Constantes.ROL_COORDINADOR, aviso);
+        lnNotificaciones.notificar(
+            usuarioF.find(pLock.getIdOrganizacion().getIdUsuario()),
+            "Una reserva del proyecto \"" + pLock.getTitulo()
+            + "\" fue cancelada porque el estudiante perdió la elegibilidad.");
+        lnNotificaciones.notificarRol(Constantes.ROL_ADMINISTRADOR, aviso);
+    }
+
     public void confirmar(Long idReserva, Estudiante estudiante) throws ReglaNegocioException {
         // Lectura previa sin bloqueo para poder invocar vencerUna (REQUIRES_NEW) sin autodeadlock.
         Reserva previa = reservaF.find(idReserva);

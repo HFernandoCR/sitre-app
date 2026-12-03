@@ -32,4 +32,38 @@ public final class Reglas {
         // Sin cupo y sin reservas: ya fue tomado
         return Constantes.ESTADO_TOMADO;
     }
+
+    /**
+     * HU-06 (numeral 12.4.4.5 del TecNM): es elegible quien tiene al menos el
+     * porcentaje mínimo de créditos. Se compara con compareTo, no con equals,
+     * porque 80.00 y 80 son iguales para compareTo pero no para equals.
+     *
+     * @param porcentaje porcentaje de créditos del estudiante
+     * @param minimo     porcentaje mínimo del periodo vigente
+     * @return true si porcentaje >= minimo
+     */
+    public static boolean esElegible(java.math.BigDecimal porcentaje, java.math.BigDecimal minimo) {
+        if (porcentaje == null || minimo == null) {
+            throw new IllegalArgumentException("El porcentaje y el mínimo son obligatorios.");
+        }
+        return porcentaje.compareTo(minimo) >= 0;
+    }
+
+    /**
+     * HU-06 (decisión C9): qué se hace con la reserva vigente de un estudiante
+     * que pasa a NO_ELEGIBLE. La ACTIVA se cancela, la CONFIRMADA solo se avisa
+     * al administrador y cualquier otro caso no requiere acción.
+     *
+     * @param estatusReserva estatus de la reserva vigente, o null si no tiene
+     * @return uno de los valores ACCION_RESERVA_* de {@link Constantes}
+     */
+    public static String accionReservaPorNoElegible(String estatusReserva) {
+        if (Constantes.RESERVA_ACTIVA.equals(estatusReserva)) {
+            return Constantes.ACCION_RESERVA_CANCELAR;
+        }
+        if (Constantes.RESERVA_CONFIRMADA.equals(estatusReserva)) {
+            return Constantes.ACCION_RESERVA_ALERTAR;
+        }
+        return Constantes.ACCION_RESERVA_NINGUNA;
+    }
 }
