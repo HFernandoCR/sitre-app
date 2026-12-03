@@ -225,4 +225,46 @@ public final class Reglas {
             throw new ReglaNegocioException("El archivo excede el tamaño máximo de 10 MB.");
         }
     }
+
+    /**
+     * HU-10 (decisión P3): días hábiles transcurridos entre dos fechas. Cuenta de
+     * lunes a viernes los días posteriores a {@code desde} hasta {@code hasta}
+     * inclusive; el día {@code desde} no cuenta y los festivos no se descuentan.
+     * Si {@code hasta} no es posterior a {@code desde}, el resultado es 0.
+     */
+    public static int diasHabiles(java.time.LocalDate desde, java.time.LocalDate hasta) {
+        if (desde == null || hasta == null) {
+            throw new IllegalArgumentException("Las fechas desde y hasta son obligatorias.");
+        }
+        int dias = 0;
+        for (java.time.LocalDate dia = desde.plusDays(1); !dia.isAfter(hasta); dia = dia.plusDays(1)) {
+            java.time.DayOfWeek d = dia.getDayOfWeek();
+            if (d != java.time.DayOfWeek.SATURDAY && d != java.time.DayOfWeek.SUNDAY) {
+                dias++;
+            }
+        }
+        return dias;
+    }
+
+    /**
+     * HU-10 y HU-11 (decisión P3): color del semáforo del SLA. VERDE hasta el
+     * {@link Constantes#SLA_PORCENTAJE_AMARILLO} % del plazo, AMARILLO hasta el
+     * plazo completo y ROJO cuando se excede. Con plazo 10: verde de 0 a 5 días,
+     * amarillo de 6 a 10 y rojo de 11 en adelante.
+     */
+    public static String semaforo(int diasHabiles, int plazo) {
+        if (plazo <= 0) {
+            throw new IllegalArgumentException("El plazo debe ser mayor que cero.");
+        }
+        if (diasHabiles < 0) {
+            throw new IllegalArgumentException("Los días hábiles no pueden ser negativos.");
+        }
+        if ((long) diasHabiles * 100 <= (long) plazo * Constantes.SLA_PORCENTAJE_AMARILLO) {
+            return Constantes.SEMAFORO_VERDE;
+        }
+        if (diasHabiles <= plazo) {
+            return Constantes.SEMAFORO_AMARILLO;
+        }
+        return Constantes.SEMAFORO_ROJO;
+    }
 }
