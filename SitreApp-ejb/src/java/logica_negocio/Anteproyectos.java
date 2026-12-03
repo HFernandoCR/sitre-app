@@ -70,6 +70,12 @@ public class Anteproyectos {
         }
     }
 
+    // Revisor preliminar activo del proyecto del estudiante (null si no tiene reserva
+    // confirmada en el periodo vigente o si el proyecto aún no tiene revisor).
+    public AsignacionDocente getRevisorAsignado(Estudiante estudiante) throws ReglaNegocioException {
+        return evaluar(estudianteActual(estudiante)).getRevisor();
+    }
+
     // Situación actual del estudiante: reserva, revisor, última versión y si puede enviar.
     public EstadoEnvio getEstado(Estudiante estudiante) throws ReglaNegocioException {
         return evaluar(estudianteActual(estudiante));
