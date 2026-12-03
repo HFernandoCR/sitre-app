@@ -104,4 +104,161 @@ public class ReglasTest {
         assertEquals(Constantes.ACCION_RESERVA_NINGUNA,
             Reglas.accionReservaPorNoElegible(Constantes.RESERVA_VENCIDA));
     }
+
+    // ---- HU-07: ventanaCiclo, mesesCompletos y validarRangoPeriodo ----
+
+    private static java.time.LocalDate d(int anio, int mes, int dia) {
+        return java.time.LocalDate.of(anio, mes, dia);
+    }
+
+    private static void assertRechazo(String esperado, java.time.LocalDate inicio, java.time.LocalDate fin)
+            throws Exception {
+        try {
+            Reglas.validarRangoPeriodo(inicio, fin, d(2027, 8, 1), d(2027, 12, 31), 4, 6);
+            org.junit.Assert.fail("Debía rechazar: " + esperado);
+        } catch (ReglaNegocioException e) {
+            assertEquals(esperado, e.getMessage());
+        }
+    }
+
+    @Test
+    public void ventanaDeEneJun2027() throws Exception {
+        java.time.LocalDate[] v = Reglas.ventanaCiclo("Ene-Jun 2027");
+        assertEquals(d(2027, 1, 1), v[0]);
+        assertEquals(d(2027, 6, 30), v[1]);
+    }
+
+    @Test
+    public void ventanaDeAgoDic2027() throws Exception {
+        java.time.LocalDate[] v = Reglas.ventanaCiclo("Ago-Dic 2027");
+        assertEquals(d(2027, 8, 1), v[0]);
+        assertEquals(d(2027, 12, 31), v[1]);
+    }
+
+    @Test
+    public void ventanaIgnoraMayusculasYEspacios() throws Exception {
+        java.time.LocalDate[] v = Reglas.ventanaCiclo("  ago-DIC 2027 ");
+        assertEquals(d(2027, 8, 1), v[0]);
+        assertEquals(d(2027, 12, 31), v[1]);
+    }
+
+    @Test
+    public void ventanaConFebreroDeAnioBisiesto() throws Exception {
+        assertEquals(d(2028, 2, 29), Reglas.ventanaCiclo("Ene-Feb 2028")[1]);
+    }
+
+    @Test
+    public void ventanaRechazaFormatosDesconocidos() {
+        String[] invalidos = {"Agosto-Dic 2027", "Xyz-Dic 2027", "Ago-Dic", "Ago Dic 2027", "Ago-Dic 27"};
+        for (String ciclo : invalidos) {
+            try {
+                Reglas.ventanaCiclo(ciclo);
+                org.junit.Assert.fail("Debía rechazar el formato: " + ciclo);
+            } catch (ReglaNegocioException e) {
+                assertEquals("Formato de periodo desconocido: \"" + ciclo
+                    + "\". Se espera Mmm-Mmm AAAA, por ejemplo Ago-Dic 2027.", e.getMessage());
+            }
+        }
+    }
+
+    @Test
+    public void ventanaRechazaSegundoMesAnteriorAlPrimero() {
+        try {
+            Reglas.ventanaCiclo("Dic-Ago 2027");
+            org.junit.Assert.fail("Debía rechazar el orden de los meses");
+        } catch (ReglaNegocioException e) {
+            assertEquals("El periodo \"Dic-Ago 2027\" no es válido: el segundo mes es anterior al primero.",
+                e.getMessage());
+        }
+    }
+
+    @Test
+    public void ventanaRechazaNuloOVacio() {
+        for (String ciclo : new String[] {null, "", "   "}) {
+            try {
+                Reglas.ventanaCiclo(ciclo);
+                org.junit.Assert.fail("Debía rechazar el periodo vacío");
+            } catch (ReglaNegocioException e) {
+                assertEquals("El periodo (semestre) es obligatorio.", e.getMessage());
+            }
+        }
+    }
+
+    @Test
+    public void dieciseisDeAgostoAQuinceDeDiciembreSonCuatroMeses() {
+        assertEquals(4, Reglas.mesesCompletos(d(2027, 8, 16), d(2027, 12, 15)));
+    }
+
+    @Test
+    public void dieciseisDeAgostoACatorceDeDiciembreSonTresMeses() {
+        assertEquals(3, Reglas.mesesCompletos(d(2027, 8, 16), d(2027, 12, 14)));
+    }
+
+    @Test
+    public void primeroDeEneroATreintaDeJunioSonSeisMeses() {
+        assertEquals(6, Reglas.mesesCompletos(d(2027, 1, 1), d(2027, 6, 30)));
+    }
+
+    @Test
+    public void primeroDeAgostoATreintaYUnoDeDiciembreSonCincoMeses() {
+        assertEquals(5, Reglas.mesesCompletos(d(2027, 8, 1), d(2027, 12, 31)));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void mesesCompletosRechazaFechaNula() {
+        Reglas.mesesCompletos(null, d(2027, 12, 31));
+    }
+
+    @Test
+    public void rangoDeCincoMesesDentroDeLaVentanaEsValido() throws Exception {
+        Reglas.validarRangoPeriodo(d(2027, 8, 1), d(2027, 12, 31), d(2027, 8, 1), d(2027, 12, 31), 4, 6);
+    }
+
+    @Test
+    public void rangoDeExactamenteElMinimoEsValido() throws Exception {
+        Reglas.validarRangoPeriodo(d(2027, 8, 16), d(2027, 12, 15), d(2027, 8, 1), d(2027, 12, 31), 4, 6);
+    }
+
+    @Test
+    public void rangoDeExactamenteElMaximoEsValido() throws Exception {
+        Reglas.validarRangoPeriodo(d(2027, 1, 1), d(2027, 6, 30), d(2027, 1, 1), d(2027, 6, 30), 4, 6);
+    }
+
+    @Test
+    public void rangoRechazaFechasNulas() throws Exception {
+        assertRechazo("Las fechas de inicio y fin son obligatorias.", null, d(2027, 12, 31));
+        assertRechazo("Las fechas de inicio y fin son obligatorias.", d(2027, 8, 1), null);
+    }
+
+    @Test
+    public void rangoRechazaFinNoPosteriorAlInicio() throws Exception {
+        assertRechazo("La fecha de fin debe ser posterior a la fecha de inicio.",
+            d(2027, 12, 1), d(2027, 9, 1));
+        assertRechazo("La fecha de fin debe ser posterior a la fecha de inicio.",
+            d(2027, 9, 1), d(2027, 9, 1));
+    }
+
+    @Test
+    public void rangoRechazaFechasFueraDeLaVentana() throws Exception {
+        String esperado = "Las fechas deben estar dentro del periodo: del 01/08/2027 al 31/12/2027.";
+        assertRechazo(esperado, d(2027, 7, 15), d(2027, 12, 15));
+        assertRechazo(esperado, d(2027, 8, 16), d(2028, 1, 15));
+    }
+
+    @Test
+    public void rangoRechazaDuracionFueraDeRango() throws Exception {
+        assertRechazo("La duración es de 3 meses; debe estar entre 4 y 6 meses (numeral 12.4.1.2).",
+            d(2027, 8, 16), d(2027, 11, 15));
+    }
+
+    @Test
+    public void rangoRechazaDuracionMayorAlMaximo() throws Exception {
+        try {
+            Reglas.validarRangoPeriodo(d(2027, 1, 1), d(2027, 8, 31), d(2027, 1, 1), d(2027, 12, 31), 4, 6);
+            org.junit.Assert.fail("Debía rechazar la duración de 8 meses");
+        } catch (ReglaNegocioException e) {
+            assertEquals("La duración es de 8 meses; debe estar entre 4 y 6 meses (numeral 12.4.1.2).",
+                e.getMessage());
+        }
+    }
 }

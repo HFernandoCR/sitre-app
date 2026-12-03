@@ -66,4 +66,113 @@ public final class Reglas {
         }
         return Constantes.ACCION_RESERVA_NINGUNA;
     }
+
+    private static final java.time.format.DateTimeFormatter FORMATO_FECHA =
+        java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private static final java.util.regex.Pattern PATRON_CICLO =
+        java.util.regex.Pattern.compile("^([a-z]{3})-([a-z]{3})\\s+(\\d{4})$");
+
+    private static final String[] MESES_ABREVIADOS = {
+        "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"
+    };
+
+    private static int numeroDeMes(String abreviatura) {
+        for (int i = 0; i < MESES_ABREVIADOS.length; i++) {
+            if (MESES_ABREVIADOS[i].equals(abreviatura)) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * HU-07 (decisión C10): límites para elegir fechas, derivados del texto de
+     * ciclo_escolar con formato "Mmm-Mmm AAAA" (por ejemplo "Ago-Dic 2027"):
+     * del primer día del primer mes al último día del segundo. Acepta
+     * mayúsculas o minúsculas y espacios alrededor.
+     *
+     * @param ciclo texto del ciclo escolar (periodo semestral)
+     * @return arreglo {ventanaInicio, ventanaFin}
+     * @throws ReglaNegocioException si el formato es desconocido o el segundo
+     *         mes es anterior al primero
+     */
+    public static java.time.LocalDate[] ventanaCiclo(String ciclo) throws ReglaNegocioException {
+        if (ciclo == null || ciclo.trim().isEmpty()) {
+            throw new ReglaNegocioException("El periodo (semestre) es obligatorio.");
+        }
+        java.util.regex.Matcher m = PATRON_CICLO.matcher(ciclo.trim().toLowerCase());
+        int primero = -1;
+        int segundo = -1;
+        if (m.matches()) {
+            primero = numeroDeMes(m.group(1));
+            segundo = numeroDeMes(m.group(2));
+        }
+        if (primero < 0 || segundo < 0) {
+            throw new ReglaNegocioException("Formato de periodo desconocido: \"" + ciclo.trim()
+                + "\". Se espera Mmm-Mmm AAAA, por ejemplo Ago-Dic 2027.");
+        }
+        if (segundo < primero) {
+            throw new ReglaNegocioException("El periodo \"" + ciclo.trim()
+                + "\" no es válido: el segundo mes es anterior al primero.");
+        }
+        int anio = Integer.parseInt(m.group(3));
+        java.time.LocalDate inicio = java.time.LocalDate.of(anio, primero, 1);
+        java.time.LocalDate fin = java.time.LocalDate.of(anio, segundo, 1)
+            .with(java.time.temporal.TemporalAdjusters.lastDayOfMonth());
+        return new java.time.LocalDate[] {inicio, fin};
+    }
+
+    /**
+     * HU-07 y HU-16 (decisión C12): meses completos con fin inclusivo. Un mes
+     * incompleto no cuenta. Por ejemplo, del 16/08 al 15/12 son 4 meses y del
+     * 16/08 al 14/12 son 3.
+     *
+     * @param inicio primer día de la residencia
+     * @param fin    último día de la residencia (se cuenta)
+     * @return meses completos entre inicio y fin + 1 día
+     */
+    public static long mesesCompletos(java.time.LocalDate inicio, java.time.LocalDate fin) {
+        if (inicio == null || fin == null) {
+            throw new IllegalArgumentException("Las fechas de inicio y fin son obligatorias.");
+        }
+        return java.time.temporal.ChronoUnit.MONTHS.between(inicio, fin.plusDays(1));
+    }
+
+    /**
+     * HU-07 (numeral 12.4.1.2 del TecNM): valida el rango de fechas de un
+     * periodo. Los motivos se revisan en este orden: fechas nulas, fin no
+     * posterior al inicio, fecha fuera de la ventana y duración fuera de rango.
+     *
+     * @param inicio        fecha de inicio elegida
+     * @param fin           fecha de fin elegida
+     * @param ventanaInicio primer día permitido (de {@link #ventanaCiclo})
+     * @param ventanaFin    último día permitido (de {@link #ventanaCiclo})
+     * @param minMeses      duración mínima en meses
+     * @param maxMeses      duración máxima en meses
+     * @throws ReglaNegocioException con el motivo exacto del rechazo
+     */
+    public static void validarRangoPeriodo(java.time.LocalDate inicio, java.time.LocalDate fin,
+            java.time.LocalDate ventanaInicio, java.time.LocalDate ventanaFin,
+            int minMeses, int maxMeses) throws ReglaNegocioException {
+        if (ventanaInicio == null || ventanaFin == null || minMeses > maxMeses) {
+            throw new IllegalArgumentException("La ventana y la duración del periodo no son válidas.");
+        }
+        if (inicio == null || fin == null) {
+            throw new ReglaNegocioException("Las fechas de inicio y fin son obligatorias.");
+        }
+        if (!fin.isAfter(inicio)) {
+            throw new ReglaNegocioException("La fecha de fin debe ser posterior a la fecha de inicio.");
+        }
+        if (inicio.isBefore(ventanaInicio) || fin.isAfter(ventanaFin)) {
+            throw new ReglaNegocioException("Las fechas deben estar dentro del periodo: del "
+                + ventanaInicio.format(FORMATO_FECHA) + " al " + ventanaFin.format(FORMATO_FECHA) + ".");
+        }
+        long meses = mesesCompletos(inicio, fin);
+        if (meses < minMeses || meses > maxMeses) {
+            throw new ReglaNegocioException("La duración es de " + meses
+                + " meses; debe estar entre " + minMeses + " y " + maxMeses
+                + " meses (numeral 12.4.1.2).");
+        }
+    }
 }
