@@ -22,6 +22,6 @@ public class DocenteCarga implements Serializable {
     public long getAsignados() { return asignados; }
 
     public String getEtiqueta() {
-        return nombre + " (" + asignados + " asignados)";
+        return nombre + " (" + asignados + (asignados == 1 ? " asignado)" : " asignados)");
     }
 }
