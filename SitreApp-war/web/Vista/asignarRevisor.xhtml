@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="metadata">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('ADMINISTRADOR')}"/>
+            </f:metadata>
+        </ui:define>
+
+        <ui:define name="titulo">SITRE - Asignar revisor preliminar</ui:define>
+
+        <ui:define name="contenido">
+            <h:form id="formAsignaciones">
+                <h2>Asignar revisor preliminar</h2>
+                <p>
+                    Proyectos con al menos un estudiante aprobado y su reserva confirmada en el
+                    periodo vigente. El revisor se asigna por proyecto.
+                </p>
+
+                <p:dataTable id="tablaProyectos"
+                             value="#{admAsignaciones.filas}" var="fila"
+                             paginator="true" rows="10"
+                             style="width:100%"
+                             emptyMessage="No hay proyectos para asignar revisor.">
+
+                    <p:column headerText="Proyecto">
+                        <h:outputText value="#{fila.datos.proyecto.titulo}"/>
+                    </p:column>
+
+                    <p:column headerText="Organización">
+                        <h:outputText value="#{fila.datos.organizacion}"/>
+                    </p:column>
+
+                    <p:column headerText="Estudiantes confirmados">
+                        <ui:repeat value="#{fila.datos.estudiantes}" var="est">
+                            <div><h:outputText value="#{est}"/></div>
+                        </ui:repeat>
+                    </p:column>
+
+                    <p:column headerText="Revisor actual">
+                        <h:outputText value="#{fila.datos.nombreRevisor}"
+                                      style="#{fila.datos.tieneRevisor ? 'font-weight:bold' : 'color:#8a6d3b;font-weight:bold'}"/>
+                    </p:column>
+
+                    <p:column headerText="Fecha de asignación">
+                        <h:outputText value="#{fila.datos.asignacionActual.fechaAsignacion}"
+                                      rendered="#{fila.datos.tieneRevisor}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/>
+                        </h:outputText>
+                        <h:outputText value="—" rendered="#{!fila.datos.tieneRevisor}"/>
+                    </p:column>
+
+                    <p:column headerText="Docente">
+                        <p:selectOneMenu id="docente" value="#{fila.idDocente}">
+                            <f:selectItem itemLabel="Selecciona un docente" itemValue="#{null}"
+                                          noSelectionOption="true"/>
+                            <f:selectItems value="#{admAsignaciones.docentes}" var="d"
+                                           itemValue="#{d.idDocente}" itemLabel="#{d.etiqueta}"/>
+                        </p:selectOneMenu>
+                    </p:column>
+
+                    <p:column headerText="Acción">
+                        <p:commandButton value="Asignar"
+                                         icon="pi pi-user-plus"
+                                         rendered="#{!fila.datos.tieneRevisor}"
+                                         actionListener="#{admAsignaciones.asignar(fila)}"
+                                         update="formAsignaciones :mensajes"/>
+                        <p:commandButton value="Reasignar"
+                                         icon="pi pi-refresh"
+                                         styleClass="ui-button-secondary"
+                                         rendered="#{fila.datos.tieneRevisor}"
+                                         actionListener="#{admAsignaciones.reasignar(fila)}"
+                                         update="formAsignaciones :mensajes"/>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </ui:define>
+
+    </ui:composition>
+</html>

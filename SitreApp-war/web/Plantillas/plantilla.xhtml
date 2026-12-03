@@ -35,10 +35,9 @@
                 <!-- Administrador -->
                 <h:link value="Panel de control" outcome="/Vista/panelControl"
                         rendered="#{admSesion.esRol('ADMINISTRADOR')}"/>
-                <!-- Sprint 2 - HU-08 (ADMINISTRADOR): cambiar rendered a #{admSesion.esRol('ADMINISTRADOR')} al crear Vista/asignarRevisor.xhtml -->
                 <h:link value="Asignar revisor preliminar"
                         outcome="/Vista/asignarRevisor"
-                        rendered="false"/>
+                        rendered="#{admSesion.esRol('ADMINISTRADOR')}"/>
                 <!-- Coordinador -->
                 <h:link value="Validar elegibilidad"
                         outcome="/Vista/elegibilidad"
