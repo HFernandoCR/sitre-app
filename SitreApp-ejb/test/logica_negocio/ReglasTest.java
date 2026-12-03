@@ -261,4 +261,49 @@ public class ReglasTest {
                 e.getMessage());
         }
     }
+
+    @Test
+    public void reasignacionPermitidaSinAnteproyectosYConOtroDocente() throws Exception {
+        Reglas.validarReasignacion(0, 3L, 4L);
+    }
+
+    @Test
+    public void reasignacionRechazaSiHayAnteproyectos() {
+        try {
+            Reglas.validarReasignacion(1, 3L, 4L);
+            org.junit.Assert.fail("Debía rechazar por anteproyecto enviado");
+        } catch (ReglaNegocioException e) {
+            assertEquals("No se puede reasignar: el estudiante ya envió su anteproyecto.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void reasignacionRechazaAlMismoDocente() {
+        try {
+            Reglas.validarReasignacion(0, 3L, 3L);
+            org.junit.Assert.fail("Debía rechazar al mismo docente");
+        } catch (ReglaNegocioException e) {
+            assertEquals("El docente elegido ya es el revisor preliminar de este proyecto.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void reasignacionConAnteproyectosYMismoDocenteReportaPrimeroElAnteproyecto() {
+        try {
+            Reglas.validarReasignacion(2, 3L, 3L);
+            org.junit.Assert.fail("Debía rechazar");
+        } catch (ReglaNegocioException e) {
+            assertEquals("No se puede reasignar: el estudiante ya envió su anteproyecto.", e.getMessage());
+        }
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void reasignacionRechazaDocenteActualNulo() throws Exception {
+        Reglas.validarReasignacion(0, null, 4L);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void reasignacionRechazaDocenteNuevoNulo() throws Exception {
+        Reglas.validarReasignacion(0, 3L, null);
+    }
 }

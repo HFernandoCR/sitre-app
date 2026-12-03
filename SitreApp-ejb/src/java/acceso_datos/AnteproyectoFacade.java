@@ -8,6 +8,7 @@ import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import modelo.Anteproyecto;
+import modelo.AsignacionDocente;
 
 /**
  *
@@ -27,5 +28,11 @@ public class AnteproyectoFacade extends AbstractFacade<Anteproyecto> {
     public AnteproyectoFacade() {
         super(Anteproyecto.class);
     }
-    
+
+    public long contarPorAsignacion(AsignacionDocente asignacion) {
+        return (long) em.createQuery(
+            "SELECT COUNT(a) FROM Anteproyecto a WHERE a.idAsignacion = :asig")
+            .setParameter("asig", asignacion)
+            .getSingleResult();
+    }
 }
