@@ -267,4 +267,27 @@ public final class Reglas {
         }
         return Constantes.SEMAFORO_ROJO;
     }
+
+    private static final java.util.regex.Pattern PATRON_CORREO =
+        java.util.regex.Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
+    /**
+     * Indica si el texto tiene forma de correo: algo@dominio.ext, sin espacios
+     * internos. Se evalúa sobre el valor recortado; un valor nulo no es válido.
+     */
+    public static boolean esCorreoValido(String correo) {
+        return correo != null && PATRON_CORREO.matcher(correo.trim()).matches();
+    }
+
+    /**
+     * Valida el rango de cupos totales de un proyecto.
+     *
+     * @throws ReglaNegocioException si es nulo o queda fuera de 1 a 99
+     */
+    public static void validarCupos(Integer cupos) throws ReglaNegocioException {
+        if (cupos == null || cupos < Constantes.CUPOS_MINIMOS || cupos > Constantes.CUPOS_MAXIMOS) {
+            throw new ReglaNegocioException("Los cupos totales deben estar entre "
+                + Constantes.CUPOS_MINIMOS + " y " + Constantes.CUPOS_MAXIMOS + ".");
+        }
+    }
 }

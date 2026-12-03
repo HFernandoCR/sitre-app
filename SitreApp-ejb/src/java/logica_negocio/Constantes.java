@@ -81,6 +81,10 @@ public final class Constantes {
     public static final int DIAS_VIGENCIA_RESERVA = 3;
     public static final int PLAZO_SLA_DIAS        = 10;
 
+    // Rango permitido de cupos totales por proyecto
+    public static final int CUPOS_MINIMOS = 1;
+    public static final int CUPOS_MAXIMOS = 99;
+
     // Tamano maximo permitido por archivo (10 MB en bytes)
     public static final long TAMANO_MAXIMO_ARCHIVO = 10L * 1024 * 1024;
 

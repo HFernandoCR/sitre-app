@@ -462,4 +462,64 @@ public class ReglasTest {
     public void semaforoRechazaDiasNegativos() {
         Reglas.semaforo(-1, 10);
     }
+
+    @Test
+    public void correoValidoSeAcepta() {
+        assertTrue(Reglas.esCorreoValido("asesor@empresa.com"));
+    }
+
+    @Test
+    public void correoSinArrobaSeRechaza() {
+        assertFalse(Reglas.esCorreoValido("asesor.empresa.com"));
+    }
+
+    @Test
+    public void correoSinPuntoEnDominioSeRechaza() {
+        assertFalse(Reglas.esCorreoValido("asesor@empresa"));
+    }
+
+    @Test
+    public void correoConEspaciosInternosSeRechaza() {
+        assertFalse(Reglas.esCorreoValido("ase sor@empresa.com"));
+    }
+
+    @Test
+    public void correoConEspaciosAlrededorSeAcepta() {
+        assertTrue(Reglas.esCorreoValido("  asesor@empresa.com  "));
+    }
+
+    @Test
+    public void correoNuloSeRechaza() {
+        assertFalse(Reglas.esCorreoValido(null));
+    }
+
+    private static void assertCuposRechazados(Integer cupos) {
+        try {
+            Reglas.validarCupos(cupos);
+            org.junit.Assert.fail("Debió rechazar los cupos " + cupos);
+        } catch (ReglaNegocioException e) {
+            assertEquals("Los cupos totales deben estar entre 1 y 99.", e.getMessage());
+        }
+    }
+
+    @Test
+    public void cuposCeroSeRechazan() {
+        assertCuposRechazados(0);
+    }
+
+    @Test
+    public void cuposCienSeRechazan() {
+        assertCuposRechazados(100);
+    }
+
+    @Test
+    public void cuposNuloSeRechaza() {
+        assertCuposRechazados(null);
+    }
+
+    @Test
+    public void cuposEnLosLimitesSeAceptan() throws ReglaNegocioException {
+        Reglas.validarCupos(1);
+        Reglas.validarCupos(99);
+    }
 }
