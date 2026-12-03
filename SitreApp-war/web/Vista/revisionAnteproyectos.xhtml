@@ -98,7 +98,9 @@
                         <h:outputText value="#{admRevision.filaActual.tituloProyecto} (versión #{admRevision.filaActual.anteproyecto.version})"/>
                     </p>
 
-                    <p:selectOneRadio id="resultado" value="#{admRevision.resultado}">
+                    <p:selectOneRadio id="resultado" value="#{admRevision.resultado}"
+                                      required="true"
+                                      requiredMessage="Debes elegir Aprobado o Requiere cambios.">
                         <f:selectItem itemLabel="Aprobado" itemValue="APROBADO"/>
                         <f:selectItem itemLabel="Requiere cambios" itemValue="CON_COMENTARIOS"/>
                     </p:selectOneRadio>
@@ -107,7 +109,9 @@
                         Comentarios para el estudiante (obligatorios si requiere cambios):
                     </p>
                     <p:inputTextarea id="comentarios" value="#{admRevision.comentarios}"
-                                     rows="6" cols="55" autoResize="false"/>
+                                     rows="6" cols="55" autoResize="false" label="Comentarios">
+                        <f:validator validatorId="comentariosDictamen"/>
+                    </p:inputTextarea>
 
                     <div style="margin-top:16px">
                         <p:commandButton value="Guardar dictamen" icon="pi pi-check"

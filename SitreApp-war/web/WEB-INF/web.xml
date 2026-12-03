@@ -4,6 +4,11 @@
         <param-name>javax.faces.PROJECT_STAGE</param-name>
         <param-value>Development</param-value>
     </context-param>
+    <!-- Los validadores también se ejecutan con campos vacíos (p. ej. comentarios del dictamen) -->
+    <context-param>
+        <param-name>javax.faces.VALIDATE_EMPTY_FIELDS</param-name>
+        <param-value>true</param-value>
+    </context-param>
     <!-- HU-09: PrimeFaces 15 solo valida tipo y tamaño de archivo en el navegador
          (p:validateFile) si la validación en cliente está activa. -->
     <context-param>
