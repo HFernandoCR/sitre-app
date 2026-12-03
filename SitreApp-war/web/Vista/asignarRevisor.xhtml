@@ -25,7 +25,7 @@
 
                 <p:dataTable id="tablaProyectos"
                              value="#{admAsignaciones.filas}" var="fila"
-                             paginator="true" rows="10"
+                             paginator="true" rows="10" paginatorAlwaysVisible="false"
                              style="width:100%"
                              emptyMessage="No hay proyectos para asignar revisor.">
 
@@ -57,7 +57,7 @@
                     </p:column>
 
                     <p:column headerText="Docente">
-                        <p:selectOneMenu id="docente" value="#{fila.idDocente}">
+                        <p:selectOneMenu id="docente" value="#{fila.idDocente}" style="min-width:18rem">
                             <f:selectItem itemLabel="Selecciona un docente" itemValue="#{null}"
                                           noSelectionOption="true"/>
                             <f:selectItems value="#{admAsignaciones.docentes}" var="d"
