@@ -59,54 +59,72 @@
                           modal="true" resizable="false" width="600">
                     <p:panelGrid columns="2" style="width:100%">
                         <p:outputLabel for="titulo" value="Título"/>
-                        <p:inputText id="titulo"
+                        <p:inputText id="titulo" label="Título"
                                      value="#{admMisProyectos.proyectoSeleccionado.titulo}"
                                      required="true" requiredMessage="El título es obligatorio."
-                                     maxlength="250" style="width:100%"/>
+                                     maxlength="250" style="width:100%">
+                            <f:validator validatorId="textoNoVacio"/>
+                            <f:validateLength maximum="250"/>
+                        </p:inputText>
 
                         <p:outputLabel for="descripcion" value="Descripción"/>
-                        <p:inputTextarea id="descripcion"
+                        <p:inputTextarea id="descripcion" label="Descripción"
                                          value="#{admMisProyectos.proyectoSeleccionado.descripcion}"
                                          required="true" requiredMessage="La descripción es obligatoria."
-                                         rows="3" style="width:100%"/>
+                                         rows="3" style="width:100%">
+                            <f:validator validatorId="textoNoVacio"/>
+                        </p:inputTextarea>
 
                         <p:outputLabel for="objetivos" value="Objetivos"/>
-                        <p:inputTextarea id="objetivos"
+                        <p:inputTextarea id="objetivos" label="Objetivos"
                                          value="#{admMisProyectos.proyectoSeleccionado.objetivos}"
                                          required="true" requiredMessage="Los objetivos son obligatorios."
-                                         rows="3" style="width:100%"/>
+                                         rows="3" style="width:100%">
+                            <f:validator validatorId="textoNoVacio"/>
+                        </p:inputTextarea>
 
                         <p:outputLabel for="perfil" value="Perfil requerido"/>
-                        <p:inputText id="perfil"
+                        <p:inputText id="perfil" label="Perfil requerido"
                                      value="#{admMisProyectos.proyectoSeleccionado.perfilRequerido}"
                                      required="true" requiredMessage="El perfil es obligatorio."
-                                     maxlength="200" style="width:100%"/>
+                                     maxlength="200" style="width:100%">
+                            <f:validator validatorId="textoNoVacio"/>
+                            <f:validateLength maximum="200"/>
+                        </p:inputText>
 
                         <p:outputLabel for="area" value="Área"/>
-                        <p:inputText id="area"
+                        <p:inputText id="area" label="Área"
                                      value="#{admMisProyectos.proyectoSeleccionado.area}"
                                      required="true" requiredMessage="El área es obligatoria."
-                                     maxlength="100" style="width:100%"/>
+                                     maxlength="100" style="width:100%">
+                            <f:validator validatorId="textoNoVacio"/>
+                            <f:validateLength maximum="100"/>
+                        </p:inputText>
 
                         <p:outputLabel for="asesor" value="Asesor externo"/>
-                        <p:inputText id="asesor"
+                        <p:inputText id="asesor" label="Asesor externo"
                                      value="#{admMisProyectos.proyectoSeleccionado.asesorExterno}"
                                      required="true" requiredMessage="El nombre del asesor es obligatorio."
-                                     maxlength="150" style="width:100%"/>
+                                     maxlength="150" style="width:100%">
+                            <f:validator validatorId="textoNoVacio"/>
+                            <f:validateLength maximum="150"/>
+                        </p:inputText>
 
                         <p:outputLabel for="correoAsesor" value="Correo del asesor"/>
-                        <p:inputText id="correoAsesor"
+                        <p:inputText id="correoAsesor" label="Correo del asesor"
                                      value="#{admMisProyectos.proyectoSeleccionado.correoAsesorExterno}"
                                      required="true" requiredMessage="El correo del asesor es obligatorio."
-                                     validatorMessage="El correo del asesor no tiene un formato válido."
                                      maxlength="150" style="width:100%">
-                            <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$"/>
+                            <f:validator validatorId="correoValidator"/>
+                            <f:validateLength maximum="150"/>
                         </p:inputText>
 
                         <p:outputLabel for="cupos" value="Cupos totales"/>
-                        <p:inputText id="cupos"
+                        <p:inputText id="cupos" label="Cupos totales"
                                      value="#{admMisProyectos.proyectoSeleccionado.cuposTotales}"
-                                     required="true" requiredMessage="Los cupos son obligatorios.">
+                                     required="true" requiredMessage="Los cupos son obligatorios."
+                                     converterMessage="Los cupos deben ser un número entero."
+                                     validatorMessage="Los cupos deben estar entre 1 y 99.">
                             <f:validateLongRange minimum="1" maximum="99"/>
                         </p:inputText>
                     </p:panelGrid>
