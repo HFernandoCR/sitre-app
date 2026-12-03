@@ -33,7 +33,16 @@ public class FiltroAcceso implements Filter {
         boolean esLogin   = "/faces/Vista/login.xhtml".equals(ruta);
         boolean esRecurso = ruta.startsWith("/faces/javax.faces.resource/");
 
-        if (esLogin || esRecurso) {
+        if (esRecurso) {
+            chain.doFilter(req, res);
+            return;
+        }
+
+        response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        response.setHeader("Pragma", "no-cache");
+        response.setHeader("Expires", "0");
+
+        if (esLogin) {
             chain.doFilter(req, res);
             return;
         }
