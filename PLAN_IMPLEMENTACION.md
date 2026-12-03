@@ -110,6 +110,7 @@ Normativa citada en las HU: TecNM (2015), numeral 12.4.4.5 (80 % de créditos, H
 | P7 | Sección 3.6 del documento describe SPA con API REST; el sistema real es JSF con EJB. | Actualizar 3.6 en el documento y explicar en la sección 3.8.6 que los mensajes HTTP de las secuencias corresponden a acciones JSF. Ver Fase 10. | Equipo |
 | P8 | Competencia 5 (instrumentación didáctica): pruebas unitarias y de integración con reporte, y despliegue en la nube. | Pruebas como en la sección 3. Confirmar con el profesor si sigue pidiendo el despliegue en la nube. | Profesor |
 | P9 | Caché compartida de JPA: los cambios hechos directamente por SQL no se ven en la aplicación sin un refresh (afecta a las preparaciones y restauraciones de los casos de prueba). | Agregar `shared-cache-mode` con valor `NONE` en `persistence.xml`. No se aplica todavía; mientras tanto, redesplegar o reiniciar el dominio tras modificar datos por SQL. | Equipo |
+| P10 | HU-09: elegibilidad al enviar el anteproyecto. Un estudiante con reserva `CONFIRMADA` que pasa a `NO_ELEGIBLE` conserva la reserva (decisión C9) y hoy puede seguir enviando su anteproyecto, porque `Anteproyectos.enviar` solo exige reserva `CONFIRMADA` en el periodo vigente y revisor preliminar activo. | No se exige `APROBADO` al enviar. Si se decide cerrarlo, se agrega en `Anteproyectos.enviar` una comprobación de `estatus_elegibilidad` con el mensaje "Tu estatus de elegibilidad ya no es APROBADO. No puedes enviar tu anteproyecto." y un caso de prueba. | Coordinadora |
 
 ---
 

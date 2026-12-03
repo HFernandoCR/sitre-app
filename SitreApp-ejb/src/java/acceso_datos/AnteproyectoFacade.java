@@ -4,11 +4,14 @@
  */
 package acceso_datos;
 
+import java.util.List;
 import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import modelo.Anteproyecto;
 import modelo.AsignacionDocente;
+import modelo.Estudiante;
+import modelo.Proyecto;
 
 /**
  *
@@ -34,5 +37,26 @@ public class AnteproyectoFacade extends AbstractFacade<Anteproyecto> {
             "SELECT COUNT(a) FROM Anteproyecto a WHERE a.idAsignacion = :asig")
             .setParameter("asig", asignacion)
             .getSingleResult();
+    }
+
+    // HU-09: version mas alta que el estudiante ha enviado para el proyecto (null si no hay).
+    public Anteproyecto buscarUltimaVersion(Estudiante estudiante, Proyecto proyecto) {
+        List<Anteproyecto> lista = em.createQuery(
+            "SELECT a FROM Anteproyecto a WHERE a.idEstudiante = :e AND a.idProyecto = :p"
+            + " ORDER BY a.version DESC", Anteproyecto.class)
+            .setParameter("e", estudiante)
+            .setParameter("p", proyecto)
+            .setMaxResults(1)
+            .getResultList();
+        return lista.isEmpty() ? null : lista.get(0);
+    }
+
+    // HU-09: todas las versiones enviadas por el estudiante, de la mas reciente a la mas antigua.
+    public List<Anteproyecto> buscarHistorial(Estudiante estudiante) {
+        return em.createQuery(
+            "SELECT a FROM Anteproyecto a WHERE a.idEstudiante = :e"
+            + " ORDER BY a.fechaEnvio DESC, a.version DESC", Anteproyecto.class)
+            .setParameter("e", estudiante)
+            .getResultList();
     }
 }

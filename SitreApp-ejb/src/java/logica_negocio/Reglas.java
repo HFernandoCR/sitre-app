@@ -195,4 +195,34 @@ public final class Reglas {
                 "El docente elegido ya es el revisor preliminar de este proyecto.");
         }
     }
+
+    /**
+     * HU-09: valida el archivo de un anteproyecto. Solo se aceptan .pdf, .doc y
+     * .docx (sin distinguir mayúsculas), de hasta 10 MB y con un nombre sin rutas.
+     * Se reporta el primer problema encontrado, en este orden: archivo ausente,
+     * archivo vacío, rutas en el nombre, extensión y tamaño.
+     *
+     * @param nombre nombre del archivo tal como lo envió el navegador
+     * @param bytes  tamaño del archivo en bytes
+     */
+    public static void validarArchivoAnteproyecto(String nombre, long bytes)
+            throws ReglaNegocioException {
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new ReglaNegocioException("Debes seleccionar un archivo.");
+        }
+        if (bytes <= 0) {
+            throw new ReglaNegocioException("El archivo está vacío.");
+        }
+        if (nombre.indexOf('/') >= 0 || nombre.indexOf('\\') >= 0) {
+            throw new ReglaNegocioException("El nombre del archivo no puede incluir rutas.");
+        }
+        String minusculas = nombre.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!minusculas.endsWith(".pdf") && !minusculas.endsWith(".doc")
+                && !minusculas.endsWith(".docx")) {
+            throw new ReglaNegocioException("Solo se permiten archivos .pdf, .doc o .docx.");
+        }
+        if (bytes > Constantes.TAMANO_MAXIMO_ARCHIVO) {
+            throw new ReglaNegocioException("El archivo excede el tamaño máximo de 10 MB.");
+        }
+    }
 }

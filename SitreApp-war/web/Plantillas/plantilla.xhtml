@@ -31,7 +31,7 @@
                 <!-- Sprint 2 - HU-09 (ESTUDIANTE): cambiar rendered a #{admSesion.esRol('ESTUDIANTE')} al crear Vista/miAnteproyecto.xhtml -->
                 <h:link value="Mi anteproyecto"
                         outcome="/Vista/miAnteproyecto"
-                        rendered="false"/>
+                        rendered="#{admSesion.esRol('ESTUDIANTE')}"/>
                 <!-- Administrador -->
                 <h:link value="Panel de control" outcome="/Vista/panelControl"
                         rendered="#{admSesion.esRol('ADMINISTRADOR')}"/>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="metadata">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('ESTUDIANTE')}"/>
+                <f:viewAction action="#{admSesion.refrescarEstudiante}"/>
+            </f:metadata>
+        </ui:define>
+
+        <ui:define name="titulo">SITRE - Mi anteproyecto</ui:define>
+
+        <ui:define name="contenido">
+            <h:form id="formAnteproyecto">
+                <h2>Mi anteproyecto</h2>
+
+                <ui:fragment rendered="#{admAnteproyectos.estado == null}">
+                    <p class="ui-widget">No se pudo consultar el estado de tu anteproyecto.</p>
+                </ui:fragment>
+
+                <ui:fragment rendered="#{admAnteproyectos.estado != null}">
+
+                    <!-- Datos del trámite (solo con reserva confirmada) -->
+                    <p:panelGrid columns="2" style="margin-bottom:16px"
+                                 rendered="#{admAnteproyectos.estado.reserva != null}">
+                        <h:outputText value="Proyecto:"/>
+                        <h:outputText value="#{admAnteproyectos.estado.reserva.idProyecto.titulo}"/>
+
+                        <h:outputText value="Revisor preliminar:"/>
+                        <h:outputText value="#{admAnteproyectos.estado.revisor.idDocente.nombre}"
+                                      rendered="#{admAnteproyectos.estado.revisor != null}"
+                                      style="font-weight:bold"/>
+                        <h:outputText value="Sin revisor asignado"
+                                      rendered="#{admAnteproyectos.estado.revisor == null}"/>
+
+                        <h:outputText value="Estatus del envío:"/>
+                        <h:outputText value="#{admAnteproyectos.estado.ultimaVersion.estatus}"
+                                      rendered="#{admAnteproyectos.estado.ultimaVersion != null}"
+                                      style="#{admAnteproyectos.estiloEstatus(admAnteproyectos.estado.ultimaVersion.estatus)}"/>
+                        <h:outputText value="Sin enviar"
+                                      rendered="#{admAnteproyectos.estado.ultimaVersion == null}"/>
+                    </p:panelGrid>
+
+                    <!-- Explicación cuando no puede enviar -->
+                    <h:panelGroup layout="block"
+                                  rendered="#{!admAnteproyectos.estado.puedeEnviar}"
+                                  style="background:#fcf8e3;border:1px solid #faebcc;border-radius:4px;padding:10px;color:#8a6d3b;margin-bottom:16px">
+                        <h:outputText value="#{admAnteproyectos.estado.motivo}"/>
+                    </h:panelGroup>
+
+                    <!-- Envío: PDF o Word, máximo 10 MB -->
+                    <h3>
+                        <h:outputText value="Enviar versión #{admAnteproyectos.estado.siguienteVersion}"/>
+                    </h3>
+                    <p>Formatos permitidos: PDF, DOC o DOCX. Tamaño máximo: 10 MB.</p>
+                    <p:fileUpload id="archivo"
+                                  mode="advanced"
+                                  listener="#{admAnteproyectos.subir}"
+                                  update="@form :mensajes"
+                                  disabled="#{!admAnteproyectos.estado.puedeEnviar}"
+                                  multiple="false"
+                                  label="Seleccionar archivo"
+                                  uploadLabel="Enviar anteproyecto"
+                                  cancelLabel="Cancelar">
+                        <!-- PrimeFaces 15: los límites van en p:validateFile, no en p:fileUpload -->
+                        <p:validateFile allowTypes="/(\.|\/)(pdf|doc|docx)$/i"
+                                        sizeLimit="10485760"
+                                        fileLimit="1"/>
+                    </p:fileUpload>
+
+                    <!-- Historial de versiones -->
+                    <h3 style="margin-top:24px">Historial de versiones</h3>
+                    <p:dataTable value="#{admAnteproyectos.historial}" var="a"
+                                 style="width:100%" tableStyle="table-layout:auto"
+                                 emptyMessage="Todavía no has enviado ninguna versión.">
+                        <p:column headerText="Versión">
+                            <h:outputText value="#{a.version}"/>
+                        </p:column>
+                        <p:column headerText="Fecha de envío">
+                            <h:outputText value="#{a.fechaEnvio}">
+                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Archivo">
+                            <h:outputText value="#{a.archivo}"/>
+                        </p:column>
+                        <p:column headerText="Estatus">
+                            <h:outputText value="#{a.estatus}" style="#{admAnteproyectos.estiloEstatus(a.estatus)}"/>
+                        </p:column>
+                        <p:column headerText="Comentarios del revisor">
+                            <h:outputText value="#{a.comentarios}"/>
+                        </p:column>
+                        <p:column headerText="Fecha de dictamen">
+                            <h:outputText value="#{a.fechaDictamen}">
+                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                            </h:outputText>
+                        </p:column>
+                    </p:dataTable>
+                </ui:fragment>
+            </h:form>
+        </ui:define>
+
+    </ui:composition>
+</html>

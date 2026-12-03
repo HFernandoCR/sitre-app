@@ -306,4 +306,78 @@ public class ReglasTest {
     public void reasignacionRechazaDocenteNuevoNulo() throws Exception {
         Reglas.validarReasignacion(0, 3L, null);
     }
+
+    private static void assertArchivoRechazado(String nombre, long bytes, String mensaje) {
+        try {
+            Reglas.validarArchivoAnteproyecto(nombre, bytes);
+            org.junit.Assert.fail("Debía rechazar el archivo " + nombre);
+        } catch (ReglaNegocioException e) {
+            assertEquals(mensaje, e.getMessage());
+        }
+    }
+
+    @Test
+    public void archivoAnteproyectoAceptaPdfDocYDocx() throws Exception {
+        Reglas.validarArchivoAnteproyecto("anteproyecto.pdf", 1024);
+        Reglas.validarArchivoAnteproyecto("anteproyecto.doc", 1024);
+        Reglas.validarArchivoAnteproyecto("anteproyecto.docx", 1024);
+    }
+
+    @Test
+    public void archivoAnteproyectoNoDistingueMayusculas() throws Exception {
+        Reglas.validarArchivoAnteproyecto("ANTEPROYECTO.PDF", 1024);
+        Reglas.validarArchivoAnteproyecto("Anteproyecto.DocX", 1024);
+    }
+
+    @Test
+    public void archivoAnteproyectoAceptaExactamenteElLimite() throws Exception {
+        Reglas.validarArchivoAnteproyecto("anteproyecto.pdf", Constantes.TAMANO_MAXIMO_ARCHIVO);
+    }
+
+    @Test
+    public void archivoAnteproyectoRechazaUnByteSobreElLimite() {
+        assertArchivoRechazado("anteproyecto.pdf", Constantes.TAMANO_MAXIMO_ARCHIVO + 1,
+            "El archivo excede el tamaño máximo de 10 MB.");
+    }
+
+    @Test
+    public void archivoAnteproyectoRechazaExtensionNoPermitida() {
+        String mensaje = "Solo se permiten archivos .pdf, .doc o .docx.";
+        assertArchivoRechazado("instalador.exe", 1024, mensaje);
+        assertArchivoRechazado("sin_extension", 1024, mensaje);
+        assertArchivoRechazado("anteproyecto.pdf.exe", 1024, mensaje);
+        assertArchivoRechazado("anteproyecto.txt", 1024, mensaje);
+    }
+
+    @Test
+    public void archivoAnteproyectoRechazaRutasEnElNombre() {
+        String mensaje = "El nombre del archivo no puede incluir rutas.";
+        assertArchivoRechazado("../anteproyecto.pdf", 1024, mensaje);
+        assertArchivoRechazado("carpeta/anteproyecto.pdf", 1024, mensaje);
+        assertArchivoRechazado("C:\\Users\\anteproyecto.pdf", 1024, mensaje);
+    }
+
+    @Test
+    public void archivoAnteproyectoRechazaNombreAusenteOVacio() {
+        assertArchivoRechazado(null, 1024, "Debes seleccionar un archivo.");
+        assertArchivoRechazado("", 1024, "Debes seleccionar un archivo.");
+        assertArchivoRechazado("   ", 1024, "Debes seleccionar un archivo.");
+    }
+
+    @Test
+    public void archivoAnteproyectoRechazaArchivoVacio() {
+        assertArchivoRechazado("anteproyecto.pdf", 0, "El archivo está vacío.");
+    }
+
+    @Test
+    public void archivoAnteproyectoReportaPrimeroLaRutaQueLaExtension() {
+        assertArchivoRechazado("../malo.exe", 1024,
+            "El nombre del archivo no puede incluir rutas.");
+    }
+
+    @Test
+    public void archivoAnteproyectoReportaPrimeroLaExtensionQueElTamano() {
+        assertArchivoRechazado("pesado.exe", Constantes.TAMANO_MAXIMO_ARCHIVO + 1,
+            "Solo se permiten archivos .pdf, .doc o .docx.");
+    }
 }
