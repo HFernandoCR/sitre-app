@@ -2,7 +2,20 @@
 
 SITRE digitaliza el trámite de residencias profesionales de la Oficina de Vinculación del TecNM Campus Oaxaca. Es un proyecto de la materia Desarrollo Web con Enfoque Ágil.
 
-Estado: historias de usuario HU-01 a HU-05 implementadas; HU-06 a HU-10 en desarrollo.
+Estado: historias de usuario HU-01 a HU-10 implementadas y probadas (Sprints 1 y 2); HU-11 a HU-21 pendientes. El plan completo está en `PLAN_IMPLEMENTACION.md`.
+
+## Funcionalidades
+
+| HU | Rol | Qué hace |
+|---|---|---|
+| HU-01, HU-02 | Organización, estudiante | Registrar proyectos con historial de versiones y consultar el banco de proyectos |
+| HU-03, HU-04 | Estudiante | Reservar un proyecto, confirmarlo o cancelarlo (con liberación automática de cupo al vencer) |
+| HU-05 | Administrador | Panel de control de reservas y cupos |
+| HU-06 | Coordinador | Validar elegibilidad académica (mínimo 80 % de créditos) con notificaciones |
+| HU-07 | Coordinador | Asignar las fechas del periodo de residencia (duración de 4 a 6 meses) |
+| HU-08 | Administrador | Asignar o reasignar el revisor preliminar de cada proyecto |
+| HU-09 | Estudiante | Enviar el anteproyecto (PDF o Word, máximo 10 MB) y reenviar versiones corregidas |
+| HU-10 | Docente revisor | Abrir, comentar y dictaminar el anteproyecto, con días hábiles y semáforo del plazo |
 
 ## Requisitos
 
@@ -100,7 +113,7 @@ Los pasos van en este orden.
 
    Variables opcionales: `JAVA_HOME` (por defecto `/usr/lib/jvm/java-11-openjdk`), `COPYLIBS_JAR` (ruta de `org-netbeans-modules-java-j2seproject-copylibstask.jar`) y `NETBEANS_HOME` (donde buscarlo si `COPYLIBS_JAR` no está definida; también se busca en `/usr/lib/netbeans`). Para compilar no hace falta que Payara esté corriendo; solo se usan sus bibliotecas.
 
-6. Abrir `http://localhost:8080/SitreApp-war/`.
+6. Abrir `http://localhost:8080/SitreApp-war/` e iniciar sesión en `/faces/Vista/login.xhtml` con alguna de las credenciales de prueba.
 
    El puerto HTTP por defecto de Payara es 8080. Si está ocupado por otro programa, cambia el puerto del listener `http-listener-1` con el dominio iniciado y usa el nuevo puerto en la URL:
 
@@ -111,7 +124,7 @@ Los pasos van en este orden.
 
 ## Pruebas
 
-Las pruebas unitarias son de JUnit 4 y están en `SitreApp-ejb/test`. Los JAR de JUnit y Hamcrest se versionan en `lib/test`. Hay dos formas de correrlas.
+Las pruebas unitarias son de JUnit 4 y están en `SitreApp-ejb/test` (clase `ReglasTest`, 76 pruebas sobre las reglas de negocio puras de `Reglas`). Los JAR de JUnit y Hamcrest se versionan en `lib/test`. Hay dos formas de correrlas.
 
 **Desde la terminal.** Con `PAYARA_HOME` definida (solo se usan sus bibliotecas; no hace falta que Payara esté corriendo):
 
@@ -123,7 +136,22 @@ Ejecuta solo las pruebas de `SitreApp-ejb`, sin `clean dist` ni despliegue.
 
 **Desde NetBeans.** Clic derecho en el proyecto `SitreApp-ejb` y luego **Test** (Alt+F6).
 
-El reporte queda en `SitreApp-ejb/build/test/results`. Los casos de prueba manuales de la entrega C4 están en `setup/casos_de_prueba.md`.
+El reporte queda en `SitreApp-ejb/build/test/results`. Los casos de prueba manuales de integración (CP, por usuario y pasos) están en `setup/casos_de_prueba.md`.
+
+## Validaciones
+
+Los formularios validan en dos capas:
+
+- **Vista (JSF):** campos obligatorios, longitudes, rangos (por ejemplo, cupos de 1 a 99) y validadores propios del paquete `validadores` (texto no vacío, correo electrónico y comentarios obligatorios al pedir cambios en un dictamen). Dan mensajes inmediatos.
+- **Negocio (EJB):** cada regla se vuelve a validar en `logica_negocio` y lanza `ReglaNegocioException` con un mensaje en español. Las reglas puras viven en `Reglas.java` y se prueban con JUnit.
+
+## Datos modificados por SQL
+
+La aplicación usa la caché compartida de JPA. Si cambias datos directamente por SQL (por ejemplo, para preparar o restaurar un caso de prueba), reinicia el dominio para que los vea:
+
+```
+asadmin restart-domain
+```
 
 ## Propiedad opcional: carpeta de anteproyectos
 
@@ -144,9 +172,9 @@ Solo para pruebas locales. No las uses en un entorno real.
 |---|---|---|
 | admin@sitre.test | ADMINISTRADOR | admin123 |
 | coordinacion@sitre.test | COORDINADOR | coord123 |
-| docente1@sitre.test | DOCENTE | docente123 |
-| estudiante1@sitre.test | ESTUDIANTE | est123 |
-| empresa1@sitre.test | ORGANIZACION | empresa123 |
+| docente1@sitre.test, docente2@sitre.test | DOCENTE | docente123 |
+| estudiante1@sitre.test (y siguientes) | ESTUDIANTE | est123 |
+| empresa1@sitre.test, empresa2@sitre.test | ORGANIZACION | empresa123 |
 
 Todos los docentes, estudiantes y organizaciones comparten la contraseña de su rol. Contraseña de pruebas de la base de datos (usuario `sitre_app`): `admin12`.
 
@@ -157,16 +185,20 @@ SitreApp/                      Aplicación empresarial (EAR)
 ├── SitreApp-ejb/src/java/
 │   ├── modelo/                Entidades JPA
 │   ├── acceso_datos/          Fachadas de acceso a datos
-│   └── logica_negocio/        EJB con las reglas de negocio
+│   └── logica_negocio/        EJB con las reglas de negocio y clase Reglas
 ├── SitreApp-war/
 │   ├── src/java/admon/        Beans CDI (uno por pantalla)
+│   ├── src/java/validadores/  Validadores JSF propios
 │   ├── lib/                   PrimeFaces 15.0.17 (versionado)
 │   └── web/
 │       ├── Plantillas/        Plantilla de la interfaz
 │       └── Vista/             Páginas de cada historia de usuario
 ├── docker-compose.yml         PostgreSQL 16 con esquema y datos de prueba
-└── setup/                     Recurso JDBC, scripts de Payara, build headless y datos de prueba
+├── PLAN_IMPLEMENTACION.md     Plan maestro de HU-01 a HU-21
+└── setup/                     Recurso JDBC, scripts de Payara, build headless, datos y casos de prueba
 ```
+
+Cada pantalla sigue la cadena por capas: página `Vista/*.xhtml`, bean CDI en `admon`, EJB en `logica_negocio`, fachada en `acceso_datos` y PostgreSQL.
 
 ## Advertencia
 
