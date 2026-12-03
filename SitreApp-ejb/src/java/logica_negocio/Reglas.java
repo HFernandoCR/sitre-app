@@ -175,4 +175,24 @@ public final class Reglas {
                 + " meses (numeral 12.4.1.2).");
         }
     }
+
+    /**
+     * HU-08, decision C14: un revisor preliminar solo se reasigna si ninguna
+     * fila de anteproyecto esta ligada a la asignacion actual (sin importar su
+     * estatus) y si el docente nuevo es distinto del actual.
+     */
+    public static void validarReasignacion(long anteproyectos, Long idDocenteActual, Long idDocenteNuevo)
+            throws ReglaNegocioException {
+        if (idDocenteActual == null || idDocenteNuevo == null) {
+            throw new IllegalArgumentException("Los docentes actual y nuevo son obligatorios.");
+        }
+        if (anteproyectos > 0) {
+            throw new ReglaNegocioException(
+                "No se puede reasignar: el estudiante ya envió su anteproyecto.");
+        }
+        if (idDocenteActual.equals(idDocenteNuevo)) {
+            throw new ReglaNegocioException(
+                "El docente elegido ya es el revisor preliminar de este proyecto.");
+        }
+    }
 }
