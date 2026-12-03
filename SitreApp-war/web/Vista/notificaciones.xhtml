@@ -21,7 +21,7 @@
                 <p:dataTable value="#{admNotificaciones.notificaciones}" var="n"
                              emptyMessage="Sin notificaciones."
                              rowStyleClass="#{n.leida ? 'leida' : 'no-leida'}">
-                    <p:column headerText="Fecha" width="130">
+                    <p:column headerText="Fecha" styleClass="col-fija" style="width:150px">
                         <h:outputText value="#{n.fechaEnvio}">
                             <f:convertDateTime pattern="dd/MM/yyyy HH:mm"
                                                timeZone="America/Mexico_City"/>
@@ -30,10 +30,10 @@
                     <p:column headerText="Mensaje" style="white-space:normal; word-break:break-word">
                         <h:outputText value="#{n.mensaje}" style="white-space:normal"/>
                     </p:column>
-                    <p:column headerText="Estado">
+                    <p:column headerText="Estado" styleClass="col-fija" style="width:100px">
                         <h:outputText value="#{n.leida ? 'Leída' : 'Nueva'}"/>
                     </p:column>
-                    <p:column headerText="">
+                    <p:column headerText="" styleClass="col-acciones">
                         <p:commandButton value="Marcar leída"
                                          rendered="#{!n.leida}"
                                          action="#{admNotificaciones.marcarLeida(n.idNotificacion)}"

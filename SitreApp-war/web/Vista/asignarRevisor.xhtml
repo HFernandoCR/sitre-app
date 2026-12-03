@@ -18,7 +18,7 @@
         <ui:define name="contenido">
             <h:form id="formAsignaciones">
                 <h2>Asignar revisor preliminar</h2>
-                <p>
+                <p class="descripcion">
                     Proyectos con al menos un estudiante aprobado y su reserva confirmada en el
                     periodo vigente. El revisor se asigna por proyecto.
                 </p>
@@ -26,38 +26,45 @@
                 <p:dataTable id="tablaProyectos"
                              value="#{admAsignaciones.filas}" var="fila"
                              paginator="true" rows="10" paginatorAlwaysVisible="false"
-                             style="width:100%" tableStyle="table-layout:auto"
+                             paginatorPosition="bottom"
+                             style="width:100%"
                              emptyMessage="No hay proyectos para asignar revisor.">
 
-                    <p:column headerText="Proyecto">
-                        <h:outputText value="#{fila.datos.proyecto.titulo}"/>
+                    <!-- Proyecto con su organización debajo -->
+                    <p:column headerText="Proyecto" styleClass="col-principal">
+                        <h:outputText value="#{fila.datos.proyecto.titulo}" styleClass="dato-principal"/>
+                        <h:outputText value="#{fila.datos.organizacion}" styleClass="dato-detalle"/>
                     </p:column>
 
-                    <p:column headerText="Organización">
-                        <h:outputText value="#{fila.datos.organizacion}"/>
-                    </p:column>
-
-                    <p:column headerText="Estudiantes confirmados">
+                    <!-- "22160011 - Nombre" se muestra como nombre con el número de control debajo -->
+                    <p:column headerText="Estudiantes confirmados" styleClass="col-media">
                         <ui:repeat value="#{fila.datos.estudiantes}" var="est">
-                            <div><h:outputText value="#{est}"/></div>
+                            <ui:fragment rendered="#{est.contains(' - ')}">
+                                <div style="margin-bottom:4px">
+                                    #{est.substring(est.indexOf(' - ') + 3)}
+                                    <span class="dato-detalle">#{est.substring(0, est.indexOf(' - '))}</span>
+                                </div>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{!est.contains(' - ')}">
+                                <div><h:outputText value="#{est}"/></div>
+                            </ui:fragment>
                         </ui:repeat>
                     </p:column>
 
-                    <p:column headerText="Revisor actual">
+                    <!-- Revisor con la fecha de asignación debajo -->
+                    <p:column headerText="Revisor actual" styleClass="col-media">
                         <h:outputText value="#{fila.datos.nombreRevisor}"
                                       style="#{fila.datos.tieneRevisor ? 'font-weight:bold' : 'color:#8a6d3b;font-weight:bold'}"/>
-                    </p:column>
-
-                    <p:column headerText="Fecha de asignación">
-                        <h:outputText value="#{fila.datos.asignacionActual.fechaAsignacion}"
-                                      rendered="#{fila.datos.tieneRevisor}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/>
-                        </h:outputText>
-                        <h:outputText value="—" rendered="#{!fila.datos.tieneRevisor}"/>
+                        <h:panelGroup styleClass="dato-detalle" rendered="#{fila.datos.tieneRevisor}">
+                            Desde
+                            <h:outputText value="#{fila.datos.asignacionActual.fechaAsignacion}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" timeZone="America/Mexico_City"/>
+                            </h:outputText>
+                        </h:panelGroup>
                     </p:column>
 
                     <p:column headerText="Docente">
-                        <p:selectOneMenu id="docente" value="#{fila.idDocente}" style="min-width:18rem">
+                        <p:selectOneMenu id="docente" value="#{fila.idDocente}">
                             <f:selectItem itemLabel="Selecciona un docente" itemValue="#{null}"
                                           noSelectionOption="true"/>
                             <f:selectItems value="#{admAsignaciones.docentes}" var="d"
@@ -65,7 +72,7 @@
                         </p:selectOneMenu>
                     </p:column>
 
-                    <p:column headerText="Acción">
+                    <p:column headerText="Acción" styleClass="col-acciones">
                         <p:commandButton value="Asignar"
                                          icon="pi pi-user-plus"
                                          rendered="#{!fila.datos.tieneRevisor}"
