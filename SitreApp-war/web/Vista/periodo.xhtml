@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="metadata">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('COORDINADOR')}"/>
+            </f:metadata>
+        </ui:define>
+
+        <ui:define name="titulo">SITRE - Periodo de residencia</ui:define>
+
+        <ui:define name="contenido">
+            <h:form id="formPeriodo">
+                <h2>Periodo de residencia</h2>
+                <p>
+                    Elige el periodo y las fechas de la residencia. Al guardar, el periodo
+                    queda como el único vigente. La duración debe ser de 4 a 6 meses
+                    (numeral 12.4.1.2 del TecNM).
+                </p>
+
+                <h:panelGrid columns="2" cellpadding="6">
+                    <h:outputLabel for="periodo" value="Periodo (semestre)"/>
+                    <p:selectOneMenu id="periodo" value="#{admPeriodos.idPeriodo}">
+                        <p:ajax listener="#{admPeriodos.cambiarPeriodo}"
+                                update="ventana inicio fin duracion"/>
+                        <f:selectItem itemLabel="Selecciona un periodo" itemValue="#{null}"
+                                      noSelectionOption="true"/>
+                        <f:selectItems value="#{admPeriodos.periodos}" var="per"
+                                       itemLabel="#{admPeriodos.etiqueta(per)}"
+                                       itemValue="#{per.idPeriodo}"/>
+                    </p:selectOneMenu>
+
+                    <h:outputLabel value=""/>
+                    <h:outputText id="ventana" value="#{admPeriodos.textoVentana}"
+                                  style="font-style:italic"/>
+
+                    <h:outputLabel for="inicio" value="Fecha de inicio"/>
+                    <p:datePicker id="inicio" value="#{admPeriodos.fechaInicio}"
+                                  pattern="dd/MM/yyyy" timeZone="America/Mexico_City"
+                                  minDate="#{admPeriodos.minDate}" maxDate="#{admPeriodos.maxDate}"
+                                  readonlyInput="true" showIcon="true"
+                                  required="true"
+                                  requiredMessage="Las fechas de inicio y fin son obligatorias."
+                                  validatorMessage="#{admPeriodos.mensajeFueraDePeriodo}">
+                        <p:ajax event="dateSelect" update="duracion"/>
+                    </p:datePicker>
+
+                    <h:outputLabel for="fin" value="Fecha de fin"/>
+                    <p:datePicker id="fin" value="#{admPeriodos.fechaFin}"
+                                  pattern="dd/MM/yyyy" timeZone="America/Mexico_City"
+                                  minDate="#{admPeriodos.minDate}" maxDate="#{admPeriodos.maxDate}"
+                                  readonlyInput="true" showIcon="true"
+                                  required="true"
+                                  requiredMessage="Las fechas de inicio y fin son obligatorias."
+                                  validatorMessage="#{admPeriodos.mensajeFueraDePeriodo}">
+                        <p:ajax event="dateSelect" update="duracion"/>
+                    </p:datePicker>
+
+                    <h:outputLabel value=""/>
+                    <h:outputText id="duracion" value="#{admPeriodos.textoDuracion}"
+                                  style="font-weight:bold"/>
+                </h:panelGrid>
+
+                <p:commandButton value="Guardar"
+                                 icon="pi pi-save"
+                                 actionListener="#{admPeriodos.guardar}"
+                                 update="formPeriodo :mensajes"/>
+            </h:form>
+        </ui:define>
+
+    </ui:composition>
+</html>

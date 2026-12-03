@@ -43,10 +43,9 @@
                 <h:link value="Validar elegibilidad"
                         outcome="/Vista/elegibilidad"
                         rendered="#{admSesion.esRol('COORDINADOR')}"/>
-                <!-- Sprint 2 - HU-07 (COORDINADOR): cambiar rendered a #{admSesion.esRol('COORDINADOR')} al crear Vista/periodo.xhtml -->
                 <h:link value="Periodo de residencia"
                         outcome="/Vista/periodo"
-                        rendered="false"/>
+                        rendered="#{admSesion.esRol('COORDINADOR')}"/>
                 <!-- Docente -->
                 <!-- Sprint 2 - HU-10 (DOCENTE, revisor preliminar): cambiar rendered a #{admSesion.esRol('DOCENTE')} al crear Vista/revisionAnteproyectos.xhtml -->
                 <h:link value="Revisión de anteproyectos"
