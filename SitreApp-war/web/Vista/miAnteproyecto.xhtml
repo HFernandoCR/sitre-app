@@ -61,19 +61,18 @@
                     <p>Formatos permitidos: PDF, DOC o DOCX. Tamaño máximo: 10 MB.</p>
                     <p:fileUpload id="archivo"
                                   mode="advanced"
-                                  fileUploadListener="#{admAnteproyectos.subir}"
+                                  listener="#{admAnteproyectos.subir}"
                                   update="@form :mensajes"
                                   disabled="#{!admAnteproyectos.estado.puedeEnviar}"
-                                  allowTypes="/(\.|\/)(pdf|doc|docx)$/i"
-                                  sizeLimit="10485760"
-                                  fileLimit="1"
                                   multiple="false"
                                   label="Seleccionar archivo"
                                   uploadLabel="Enviar anteproyecto"
-                                  cancelLabel="Cancelar"
-                                  invalidFileMessage="Solo se permiten archivos .pdf, .doc o .docx."
-                                  invalidSizeMessage="El archivo excede el tamaño máximo de 10 MB."
-                                  fileLimitMessage="Solo puedes enviar un archivo a la vez."/>
+                                  cancelLabel="Cancelar">
+                        <!-- PrimeFaces 15: los límites van en p:validateFile, no en p:fileUpload -->
+                        <p:validateFile allowTypes="/(\.|\/)(pdf|doc|docx)$/i"
+                                        sizeLimit="10485760"
+                                        fileLimit="1"/>
+                    </p:fileUpload>
 
                     <!-- Historial de versiones -->
                     <h3 style="margin-top:24px">Historial de versiones</h3>
