@@ -11,6 +11,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.LockModeType;
 import javax.persistence.PersistenceContext;
 import modelo.Estudiante;
+import modelo.PeriodoResidencia;
 import modelo.Proyecto;
 import modelo.Reserva;
 
@@ -86,6 +87,14 @@ public class ReservaFacade extends AbstractFacade<Reserva> {
         return (long) em.createQuery(
             "SELECT COUNT(r) FROM Reserva r WHERE r.idProyecto = :p AND r.estatus = 'CONFIRMADA'")
             .setParameter("p", proyecto)
+            .getSingleResult();
+    }
+
+    public long contarActivasOConfirmadasPorPeriodo(PeriodoResidencia periodo) {
+        return (long) em.createQuery(
+            "SELECT COUNT(r) FROM Reserva r WHERE r.idPeriodo = :per"
+            + " AND r.estatus IN ('ACTIVA','CONFIRMADA')")
+            .setParameter("per", periodo)
             .getSingleResult();
     }
 }
