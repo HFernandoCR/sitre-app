@@ -10,26 +10,31 @@
         <ui:define name="titulo">SITRE - Iniciar sesión</ui:define>
 
         <ui:define name="contenido">
-            <div class="tarjeta">
+            <!-- Tarjeta angosta y centrada; etiquetas arriba de cada campo -->
+            <div class="tarjeta tarjeta-login">
                 <h1>Sistema de Trámites de Residencias</h1>
                 <h:form id="formLogin">
                     <p:messages showSummary="false" showDetail="true"/>
-                    <p:panelGrid columns="2" styleClass="login">
+
+                    <div class="campo">
                         <p:outputLabel for="correo" value="Correo:"/>
                         <p:inputText id="correo" value="#{admSesion.correo}"
                                      required="true" requiredMessage="El correo es obligatorio."
                                      label="Correo">
                             <f:validator validatorId="textoNoVacio"/>
                         </p:inputText>
+                    </div>
+
+                    <div class="campo">
                         <p:outputLabel for="contrasena" value="Contraseña:"/>
                         <p:password id="contrasena" value="#{admSesion.contrasena}"
                                     required="true" requiredMessage="La contraseña es obligatoria."
                                     feedback="false" label="Contraseña"/>
-                        <h:outputText value=""/>
-                        <p:commandButton value="Ingresar"
-                                         action="#{admSesion.iniciarSesion}"
-                                         update="formLogin"/>
-                    </p:panelGrid>
+                    </div>
+
+                    <p:commandButton value="Ingresar"
+                                     action="#{admSesion.iniciarSesion}"
+                                     update="formLogin"/>
                 </h:form>
             </div>
         </ui:define>

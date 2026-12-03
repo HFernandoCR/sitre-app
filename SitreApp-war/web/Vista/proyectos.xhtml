@@ -28,16 +28,17 @@
                              paginator="true" rows="10"
                              emptyMessage="No hay proyectos disponibles."
                              filterEvent="keyup"
-                             style="width:100%"
-                             tableStyle="table-layout:fixed; width:100%">
+                             paginatorAlwaysVisible="false" paginatorPosition="bottom"
+                             styleClass="tabla-con-filtros"
+                             style="width:100%">
 
                     <f:facet name="header">
-                        <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px">
+                        <div class="barra-filtros">
                             <h:outputText value="Búsqueda general:"/>
                             <p:inputText id="globalFilter"
                                          onkeyup="PF('tablaProyectos').filter()"
                                          placeholder="Título, organización, área, perfil o descripción..."
-                                         style="width:340px"/>
+                                         style="width:360px; max-width:100%"/>
                         </div>
                     </f:facet>
 
@@ -45,44 +46,40 @@
                               sortBy="#{p.titulo}"
                               filterBy="#{p.titulo}"
                               filterMatchMode="contains"
-                              width="17%">
-                        <h:outputText value="#{p.titulo}" style="word-break:break-word"/>
+                              styleClass="col-principal">
+                        <!-- La descripción va debajo del título para liberar una columna -->
+                        <h:outputText value="#{p.titulo}" styleClass="dato-principal"/>
+                        <h:outputText value="#{admProyectos.resumirDescripcion(p.descripcion)}" styleClass="dato-detalle"/>
                     </p:column>
 
                     <p:column headerText="Organización"
                               sortBy="#{p.idOrganizacion.nombre}"
                               filterBy="#{p.idOrganizacion.nombre}"
                               filterMatchMode="contains"
-                              width="15%">
-                        <h:outputText value="#{p.idOrganizacion.nombre}" style="word-break:break-word"/>
+                              styleClass="col-media">
+                        <h:outputText value="#{p.idOrganizacion.nombre}"/>
                     </p:column>
 
                     <p:column headerText="Área"
                               sortBy="#{p.area}"
                               filterBy="#{p.area}"
-                              filterMatchMode="contains"
-                              width="12%">
-                        <h:outputText value="#{p.area}" style="word-break:break-word"/>
+                              filterMatchMode="contains">
+                        <h:outputText value="#{p.area}"/>
                     </p:column>
 
-                    <p:column headerText="Perfil requerido" width="14%">
-                        <h:outputText value="#{p.perfilRequerido}" style="word-break:break-word"/>
+                    <p:column headerText="Perfil requerido">
+                        <h:outputText value="#{p.perfilRequerido}"/>
                     </p:column>
 
-                    <p:column headerText="Descripción" width="20%">
-                        <h:outputText value="#{admProyectos.resumirDescripcion(p.descripcion)}"
-                                      style="word-break:break-word"/>
-                    </p:column>
-
-                    <p:column headerText="Cupos disp." sortBy="#{p.cuposDisponibles}" style="text-align:center" width="7%">
+                    <p:column headerText="Cupos disp." sortBy="#{p.cuposDisponibles}" styleClass="col-centro col-fija">
                         <h:outputText value="#{p.cuposDisponibles}"/>
                     </p:column>
 
-                    <p:column headerText="Estado" sortBy="#{p.estado}" width="8%">
+                    <p:column headerText="Estado" sortBy="#{p.estado}" styleClass="col-fija">
                         <h:outputText value="#{p.estado}"/>
                     </p:column>
 
-                    <p:column headerText="" width="7%">
+                    <p:column headerText="" styleClass="col-acciones">
                         <p:commandButton value="Ver detalle"
                                          icon="pi pi-search"
                                          actionListener="#{admProyectos.seleccionar(p)}"
@@ -100,53 +97,53 @@
                           dynamic="true">
 
                     <ui:fragment rendered="#{admProyectos.proyectoSeleccionado != null}">
-                        <p:panelGrid columns="2" style="width:100%">
-                            <h:outputText value="Título:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.titulo}"/>
+                        <!-- Etiqueta en una columna angosta y el dato a su lado -->
+                        <dl class="detalle-lista">
+                            <dt>Título</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.titulo}" style="font-weight:600"/></dd>
 
-                            <h:outputText value="Organización:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.idOrganizacion.nombre}"/>
+                            <dt>Organización</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.idOrganizacion.nombre}"/></dd>
 
-                            <h:outputText value="Área:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.area}"/>
+                            <dt>Área</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.area}"/></dd>
 
-                            <h:outputText value="Descripción:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.descripcion}"/>
+                            <dt>Descripción</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.descripcion}"/></dd>
 
-                            <h:outputText value="Objetivos:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.objetivos}"/>
+                            <dt>Objetivos</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.objetivos}"/></dd>
 
-                            <h:outputText value="Perfil requerido:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.perfilRequerido}"/>
+                            <dt>Perfil requerido</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.perfilRequerido}"/></dd>
 
-                            <h:outputText value="Asesor externo:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.asesorExterno}"/>
+                            <dt>Asesor externo</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.asesorExterno}"/></dd>
 
-                            <h:outputText value="Correo del asesor:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.correoAsesorExterno}"/>
+                            <dt>Correo del asesor</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.correoAsesorExterno}"/></dd>
 
-                            <h:outputText value="Cupos disponibles:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.cuposDisponibles} de #{admProyectos.proyectoSeleccionado.cuposTotales}"/>
+                            <dt>Cupos disponibles</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.cuposDisponibles} de #{admProyectos.proyectoSeleccionado.cuposTotales}"/></dd>
 
-                            <h:outputText value="Estado:"/>
-                            <h:outputText value="#{admProyectos.proyectoSeleccionado.estado}"/>
-                        </p:panelGrid>
+                            <dt>Estado</dt>
+                            <dd><h:outputText value="#{admProyectos.proyectoSeleccionado.estado}"/></dd>
+                        </dl>
+                    </ui:fragment>
 
-                        <!-- Botón Reservar: visible solo para estudiantes con elegibilidad aprobada, cupos disponibles y sin reserva activa o confirmada.
-                             ajax="false" porque en caso de éxito navega a miReserva.xhtml;
-                             en caso de error recarga el banco con el mensaje en el growl. -->
-                        <p:commandButton value="Reservar este proyecto"
-                                         rendered="#{admSesion.esRol('ESTUDIANTE') and admSesion.estudiante.estatusElegibilidad == 'APROBADO' and admProyectos.proyectoSeleccionado.cuposDisponibles gt 0 and admReservas.reservaActual == null}"
-                                         action="#{admReservas.reservar(admProyectos.proyectoSeleccionado.idProyecto)}"
-                                         ajax="false"
-                                         style="margin-top:10px"/>
-
+                    <!-- Pie fijo con los botones -->
+                    <f:facet name="footer">
+                        <ui:fragment rendered="#{admProyectos.proyectoSeleccionado != null}">
                         <p:commandButton value="Cerrar"
                                          onclick="PF('dlgDetalle').hide()"
                                          type="button"
-                                         styleClass="ui-button-secondary"
-                                         style="margin-top:10px; margin-left:8px"/>
-                    </ui:fragment>
+                                         styleClass="ui-button-secondary"/>
+                        <p:commandButton value="Reservar este proyecto"
+                                         rendered="#{admSesion.esRol('ESTUDIANTE') and admSesion.estudiante.estatusElegibilidad == 'APROBADO' and admProyectos.proyectoSeleccionado.cuposDisponibles gt 0 and admReservas.reservaActual == null}"
+                                         action="#{admReservas.reservar(admProyectos.proyectoSeleccionado.idProyecto)}"
+                                         ajax="false"/>
+                        </ui:fragment>
+                    </f:facet>
                 </p:dialog>
             </h:form>
 

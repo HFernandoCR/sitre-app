@@ -27,7 +27,7 @@
                 <ui:fragment rendered="#{admAnteproyectos.estado != null}">
 
                     <!-- Datos del trámite (solo con reserva confirmada) -->
-                    <p:panelGrid columns="2" style="margin-bottom:16px"
+                    <p:panelGrid columns="2" styleClass="form-resumen"
                                  rendered="#{admAnteproyectos.estado.reserva != null}">
                         <h:outputText value="Proyecto:"/>
                         <h:outputText value="#{admAnteproyectos.estado.reserva.idProyecto.titulo}"/>
@@ -50,7 +50,8 @@
                     <!-- Explicación cuando no puede enviar -->
                     <h:panelGroup layout="block"
                                   rendered="#{!admAnteproyectos.estado.puedeEnviar}"
-                                  style="background:#fcf8e3;border:1px solid #faebcc;border-radius:4px;padding:10px;color:#8a6d3b;margin-bottom:16px">
+                                  styleClass="aviso-bloque"
+                                  style="background:#fcf8e3;border:1px solid #faebcc;border-radius:4px;padding:12px 16px;color:#8a6d3b;max-width:720px">
                         <h:outputText value="#{admAnteproyectos.estado.motivo}"/>
                     </h:panelGroup>
 
@@ -58,7 +59,7 @@
                     <h3>
                         <h:outputText value="Enviar versión #{admAnteproyectos.estado.siguienteVersion}"/>
                     </h3>
-                    <p>Formatos permitidos: PDF, DOC o DOCX. Tamaño máximo: 10 MB.</p>
+                    <p class="descripcion">Formatos permitidos: PDF, DOC o DOCX. Tamaño máximo: 10 MB.</p>
                     <p:fileUpload id="archivo"
                                   mode="advanced"
                                   listener="#{admAnteproyectos.subir}"
@@ -79,10 +80,10 @@
                     <p:dataTable value="#{admAnteproyectos.historial}" var="a"
                                  style="width:100%" tableStyle="table-layout:auto"
                                  emptyMessage="Todavía no has enviado ninguna versión.">
-                        <p:column headerText="Versión">
+                        <p:column headerText="Versión" styleClass="col-centro col-fija">
                             <h:outputText value="#{a.version}"/>
                         </p:column>
-                        <p:column headerText="Fecha de envío">
+                        <p:column headerText="Fecha de envío" styleClass="col-fija">
                             <h:outputText value="#{a.fechaEnvio}">
                                 <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
                             </h:outputText>
@@ -90,13 +91,13 @@
                         <p:column headerText="Archivo">
                             <h:outputText value="#{a.archivo}"/>
                         </p:column>
-                        <p:column headerText="Estatus">
+                        <p:column headerText="Estatus" styleClass="col-fija">
                             <h:outputText value="#{a.estatus}" style="#{admAnteproyectos.estiloEstatus(a.estatus)}"/>
                         </p:column>
-                        <p:column headerText="Comentarios del revisor">
+                        <p:column headerText="Comentarios del revisor" styleClass="col-principal">
                             <h:outputText value="#{a.comentarios}"/>
                         </p:column>
-                        <p:column headerText="Fecha de dictamen">
+                        <p:column headerText="Fecha de dictamen" styleClass="col-fija">
                             <h:outputText value="#{a.fechaDictamen}">
                                 <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
                             </h:outputText>

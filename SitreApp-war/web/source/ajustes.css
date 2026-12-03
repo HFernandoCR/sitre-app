@@ -1,0 +1,295 @@
+/* =====================================================================
+   SITRE · ajustes.css
+   Solo espaciado, alineación y distribución. No cambia colores,
+   tipografía ni la estructura de la plantilla (cssLayout.css manda
+   en todo lo demás). Se carga al final del <h:head>.
+   ===================================================================== */
+
+/* ---------- Página ---------- */
+/* Se respeta el margen de 10px de cssLayout.css; el pie queda abajo */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 20px);
+}
+.center_content {
+  flex: 1 0 auto;
+  padding: 24px 32px 40px;
+  box-sizing: border-box;
+}
+
+/* ---------- Encabezado: alinear logo, menú y usuario en una línea ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 24px;
+  min-height: 48px;
+  box-sizing: border-box;
+}
+.top .logo { flex: none; }
+.top .menu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+.top .menu a { white-space: nowrap; }
+.top .usuario-info {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+}
+.top .usuario-info form { margin: 0; }
+
+/* ---------- Títulos y textos ---------- */
+.center_content h1,
+.center_content h2 { margin: 0 0 16px; line-height: 1.25; }
+.center_content h3 { margin: 32px 0 12px; line-height: 1.3; }
+.center_content form > p,
+.center_content .descripcion { margin: -6px 0 20px; max-width: 80ch; line-height: 1.5; }
+
+/* Título a la izquierda y acción principal a la derecha */
+.encabezado-pagina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.encabezado-pagina h2 { margin: 0; }
+
+/* Fila de filtros o controles sobre una tabla */
+.barra-filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.barra-filtros .separador { flex: 1; }
+
+/* ---------- Tarjeta (login) ---------- */
+.tarjeta { padding: 28px 32px; box-sizing: border-box; }
+.tarjeta-login {
+  max-width: 440px;
+  margin: 40px auto;
+}
+.tarjeta-login h1 { margin-bottom: 24px; font-size: 1.5rem; }
+
+/* Formulario apilado: etiqueta arriba, campo abajo */
+.campo { margin-bottom: 18px; }
+.campo > label,
+.campo > .ui-outputlabel { display: block; margin-bottom: 6px; }
+.campo .ui-inputfield,
+.campo .ui-password,
+.campo .ui-password input,
+.campo .ui-inputtextarea,
+.campo .ui-selectonemenu { width: 100%; box-sizing: border-box; }
+.campo-corto { max-width: 140px; }
+.tarjeta-login .ui-button { width: 100%; margin-top: 6px; }
+
+/* ---------- Formularios en rejilla (dos columnas) ---------- */
+.form-grid { border-collapse: collapse; margin-bottom: 20px; width: auto; }
+.form-grid td { padding: 8px 20px 8px 0; vertical-align: middle; border-bottom: 0; }
+.form-grid td:first-child { width: 180px; white-space: nowrap; }
+
+body .ui-panelgrid.form-dialogo,
+body .ui-panelgrid.form-resumen { width: 100%; margin-bottom: 16px; }
+body .ui-panelgrid.form-dialogo .ui-panelgrid-cell,
+body .ui-panelgrid.form-dialogo > tbody > tr > td,
+body .ui-panelgrid.form-resumen .ui-panelgrid-cell,
+body .ui-panelgrid.form-resumen > tbody > tr > td {
+  border: 0;
+  background: transparent;
+  padding: 8px 12px 8px 0;
+  vertical-align: middle;
+}
+body .ui-panelgrid.form-dialogo > tbody > tr > td:first-child,
+body .ui-panelgrid.form-resumen > tbody > tr > td:first-child {
+  width: 170px;
+  white-space: nowrap;
+}
+body .ui-panelgrid.form-dialogo > tbody > tr > td:first-child { vertical-align: top; padding-top: 14px; }
+body .ui-panelgrid.form-resumen > tbody > tr { border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+body .ui-panelgrid.form-resumen > tbody > tr:last-child { border-bottom: 0; }
+body .ui-panelgrid.form-resumen { max-width: 720px; }
+
+/* Botones al final de un formulario o diálogo */
+.acciones-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.acciones-dialogo {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+body .ui-confirm-dialog .ui-dialog-buttonpane,
+body .ui-confirm-dialog .ui-dialog-footer { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------- Tarjetas de estadísticas del panel ---------- */
+.estadisticas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.estadisticas .ui-panel { margin: 0; text-align: center; }
+.estadisticas .ui-panel .ui-panel-content { padding: 18px 12px 20px; }
+
+/* ---------- Tablas ---------- */
+body .ui-datatable { margin-bottom: 24px; }
+
+/* PrimeFaces pone table-layout:fixed en toda p:dataTable: reparte el ancho en
+   columnas iguales y corta botones y selectores. Con "auto" cada columna toma
+   el ancho que su contenido necesita. */
+body .ui-datatable table,
+body .ui-datatable .ui-datatable-tablewrapper > table { table-layout: auto; width: 100%; }
+body .ui-datatable .ui-datatable-data > tr > td { overflow: visible; }
+body .ui-datatable .ui-datatable-thead > tr > th,
+body .ui-datatable .ui-datatable-data > tr > td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+body .ui-datatable .ui-datatable-thead > tr > th:first-child,
+body .ui-datatable .ui-datatable-data > tr > td:first-child { padding-left: 16px; }
+body .ui-datatable .ui-datatable-thead > tr > th:last-child,
+body .ui-datatable .ui-datatable-data > tr > td:last-child { padding-right: 16px; }
+body .ui-datatable .ui-datatable-thead > tr > th { vertical-align: bottom; }
+
+/* Columnas centradas (cifras): encabezado y celda iguales */
+body .ui-datatable .ui-datatable-thead > tr > th.col-centro,
+body .ui-datatable .ui-datatable-data > tr > td.col-centro { text-align: center; }
+
+/* Columna de acciones: al final, sin saltos de línea, botones juntos */
+body .ui-datatable .ui-datatable-thead > tr > th.col-acciones,
+body .ui-datatable .ui-datatable-data > tr > td.col-acciones {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+body .ui-datatable td.col-acciones .ui-button { margin: 2px 0 2px 6px; }
+body .ui-datatable td.col-acciones .ui-button:first-child { margin-left: 0; }
+
+/* Columnas que no deben partirse (fechas, estado) */
+body .ui-datatable .ui-datatable-data > tr > td.col-fija { white-space: nowrap; }
+
+/* Texto largo: se parte por palabra, nunca por letra */
+body .ui-datatable .ui-datatable-data > tr > td { overflow-wrap: normal; word-break: normal; }
+
+/* Anchos mínimos para que los textos no se aplasten */
+body .ui-datatable th.col-principal, body .ui-datatable td.col-principal { min-width: 190px; }
+body .ui-datatable th.col-media,     body .ui-datatable td.col-media     { min-width: 130px; }
+
+/* Botones dentro de tablas: compactos y del mismo alto */
+body .ui-datatable td .ui-button { font-size: 0.875rem; }
+body .ui-datatable td .ui-button .ui-button-text { padding: 0.4rem 0.75rem; }
+body .ui-datatable td .ui-button.ui-button-text-icon-left .ui-button-text { padding-left: 2rem; }
+body .ui-datatable td .ui-button .ui-button-icon-left { left: 0.7rem; font-size: 0.875rem; margin-top: -0.4375rem; }
+
+/* Grupo de acciones: en una línea, separadas de forma uniforme */
+.grupo-acciones { display: inline-flex; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; }
+body .ui-datatable td.col-acciones .grupo-acciones .ui-button { margin: 0; }
+
+/* Dato principal con detalle debajo (por ejemplo, título y descripción) */
+.dato-principal { display: block; font-weight: 600; color: inherit; }
+.dato-detalle { display: block; margin-top: 4px; font-size: 0.875em; line-height: 1.4; opacity: 0.8; }
+
+/* Celda con dato principal y secundario */
+.celda-sub { display: block; margin-top: 2px; font-size: 0.875em; opacity: 0.75; }
+
+/* Filtros por columna a lo ancho de su columna */
+body .ui-datatable .ui-column-filter { display: block; width: 100%; min-width: 0; margin-top: 8px; padding: 0.35rem 0.5rem; box-sizing: border-box; font-weight: 400; }
+
+/* Encabezado de tabla con búsqueda */
+body .ui-datatable .ui-datatable-header { padding: 12px 14px; }
+body .ui-datatable .ui-datatable-header .barra-filtros { margin: 0; justify-content: flex-end; }
+
+/* Paginador */
+body .ui-datatable .ui-paginator { padding: 8px 12px; }
+
+/* Selector dentro de una tabla */
+body .ui-datatable td .ui-selectonemenu { width: 200px; max-width: 100%; }
+
+/* Mensajes y avisos */
+.aviso-bloque { margin: 0 0 20px; }
+
+/* ---------- Pantallas angostas ---------- */
+@media (max-width: 900px) {
+  .center_content { padding: 16px; }
+  .estadisticas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .top { flex-wrap: wrap; padding: 8px 16px; }
+  .top .usuario-info { margin-left: 0; }
+}
+
+/* Tablas con filtros por columna: etiquetas alineadas arriba */
+body .ui-datatable.tabla-con-filtros .ui-datatable-thead > tr > th { vertical-align: top; }
+
+
+/* ---------- Neutraliza las reglas globales de tablas de cssLayout.css ----------
+   cssLayout.css aplica a TODA tabla: width:100%, borde inferior gris en cada
+   celda y encabezados con fondo azul. Aquí se limitan a lo que no es p:dataTable. */
+body .ui-panelgrid,
+body .ui-panelgrid > tbody > tr > td { border-bottom: 0; }
+body .ui-datepicker table { width: 100%; }
+body .ui-datepicker table th {
+  background: transparent;
+  color: inherit;
+  border-bottom: 0;
+  text-align: center;
+}
+body .ui-datepicker table td { border-bottom: 0; text-align: center; }
+body .ui-datatable .ui-datatable-thead > tr > th .ui-column-title { color: inherit; }
+
+/* ---------- Diálogos con formulario ----------
+   El contenido se desplaza dentro del diálogo y el pie (botones) queda fijo,
+   así el diálogo nunca es más alto que la pantalla. Aplica a todo p:dialog. */
+body .ui-dialog .ui-dialog-content {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+body .ui-dialog .ui-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+body .ui-dialog .ui-dialog-footer .ui-button { margin: 0; }
+body .ui-dialog.dialogo-formulario .ui-dialog-content { padding: 16px 20px 4px; }
+
+/* Rejilla de formulario: dos columnas; .campo-completo ocupa las dos */
+.form-dos-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+.form-dos-col .campo { margin-bottom: 14px; min-width: 0; }
+.form-dos-col .campo-completo { grid-column: 1 / -1; }
+.form-dos-col .campo .ui-inputfield,
+.form-dos-col .campo .ui-inputtextarea { width: 100%; box-sizing: border-box; }
+.form-dos-col .campo .ui-inputtextarea { min-height: 72px; resize: vertical; }
+
+@media (max-width: 640px) {
+  .form-dos-col { grid-template-columns: 1fr; }
+}
+
+/* Lista de detalle (etiqueta angosta a la izquierda, dato a la derecha) */
+.detalle-lista {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  margin: 0;
+}
+.detalle-lista dt,
+.detalle-lista dd {
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  line-height: 1.45;
+}
+.detalle-lista dt { padding-right: 16px; font-weight: 600; opacity: 0.85; }
+.detalle-lista dt:last-of-type,
+.detalle-lista dd:last-of-type { border-bottom: 0; }
+@media (max-width: 640px) {
+  .detalle-lista { grid-template-columns: 1fr; }
+  .detalle-lista dt { border-bottom: 0; padding-bottom: 2px; }
+}

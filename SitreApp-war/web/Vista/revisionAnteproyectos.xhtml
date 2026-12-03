@@ -18,7 +18,7 @@
         <ui:define name="contenido">
             <h:form id="formRevision">
                 <h2>Revisión de anteproyectos</h2>
-                <p>
+                <p class="descripcion">
                     Última versión enviada por cada estudiante de los proyectos que revisas. Los días
                     hábiles se cuentan desde el envío hasta hoy, o hasta el dictamen si ya lo diste.
                 </p>
@@ -29,34 +29,34 @@
                              style="width:100%" tableStyle="table-layout:auto"
                              emptyMessage="No tienes anteproyectos asignados para revisar.">
 
-                    <p:column headerText="Estudiante">
+                    <p:column headerText="Estudiante" styleClass="col-media">
                         <h:outputText value="#{fila.numeroControl} - #{fila.nombreEstudiante}"/>
                     </p:column>
 
-                    <p:column headerText="Proyecto">
+                    <p:column headerText="Proyecto" styleClass="col-media">
                         <h:outputText value="#{fila.tituloProyecto}"/>
                     </p:column>
 
-                    <p:column headerText="Versión">
+                    <p:column headerText="Versión" styleClass="col-centro col-fija">
                         <h:outputText value="#{fila.anteproyecto.version}"/>
                     </p:column>
 
-                    <p:column headerText="Fecha de envío">
+                    <p:column headerText="Fecha de envío" styleClass="col-fija">
                         <h:outputText value="#{fila.anteproyecto.fechaEnvio}">
                             <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
                         </h:outputText>
                     </p:column>
 
-                    <p:column headerText="Días hábiles">
+                    <p:column headerText="Días hábiles" styleClass="col-centro col-fija">
                         <h:outputText value="#{fila.diasHabiles} de #{fila.plazo}"/>
                     </p:column>
 
-                    <p:column headerText="Semáforo">
+                    <p:column headerText="Semáforo" styleClass="col-fija">
                         <h:outputText value="#{fila.semaforo}"
                                       style="#{admRevision.estiloSemaforo(fila.semaforo)}"/>
                     </p:column>
 
-                    <p:column headerText="Estatus">
+                    <p:column headerText="Estatus" styleClass="col-fija">
                         <h:outputText value="#{fila.anteproyecto.estatus}"
                                       style="#{admRevision.estiloEstatus(fila.anteproyecto.estatus)}"/>
                     </p:column>
@@ -65,7 +65,8 @@
                         <h:outputText value="#{fila.anteproyecto.comentarios}"/>
                     </p:column>
 
-                    <p:column headerText="Acciones">
+                    <p:column headerText="Acciones" styleClass="col-acciones">
+                        <div class="grupo-acciones">
                         <!-- Abrir: el EJB pasa ENVIADO a EN_REVISION y p:fileDownload entrega el archivo -->
                         <p:commandButton value="Abrir" icon="pi pi-download" ajax="false"
                                          actionListener="#{admRevision.abrir(fila)}"
@@ -74,11 +75,11 @@
                         </p:commandButton>
 
                         <p:commandButton value="Dictaminar" icon="pi pi-check-square"
-                                         style="margin-left:8px"
                                          rendered="#{fila.puedeDictaminar}"
                                          actionListener="#{admRevision.prepararDictamen(fila)}"
                                          update=":formDictamen"
                                          oncomplete="PF('dlgDictamen').show()"/>
+                        </div>
                     </p:column>
                 </p:dataTable>
 
@@ -113,13 +114,13 @@
                         <f:validator validatorId="comentariosDictamen"/>
                     </p:inputTextarea>
 
-                    <div style="margin-top:16px">
+                    <div class="acciones-dialogo">
                         <p:commandButton value="Guardar dictamen" icon="pi pi-check"
                                          actionListener="#{admRevision.guardarDictamen}"
                                          update=":formRevision:tabla :mensajes"
                                          oncomplete="if (args &amp;&amp; args.guardado) PF('dlgDictamen').hide()"/>
                         <p:commandButton value="Cancelar" type="button"
-                                         styleClass="ui-button-secondary" style="margin-left:8px"
+                                         styleClass="ui-button-secondary"
                                          onclick="PF('dlgDictamen').hide()"/>
                     </div>
                 </h:form>

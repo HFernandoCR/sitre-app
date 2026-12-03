@@ -17,32 +17,33 @@
 
         <ui:define name="contenido">
             <h:form id="formTabla">
+                <div class="encabezado-pagina">
                 <h2>Mis proyectos</h2>
                 <p:commandButton value="Nuevo proyecto"
                                  icon="pi pi-plus"
                                  actionListener="#{admMisProyectos.prepararNuevo}"
                                  update=":formDialog"
                                  oncomplete="PF('dlgProyecto').show()"/>
+                </div>
 
                 <p:dataTable value="#{admMisProyectos.proyectos}" var="p"
-                             emptyMessage="Aún no tienes proyectos registrados."
-                             style="margin-top:10px">
+                             emptyMessage="Aún no tienes proyectos registrados.">
                     <p:column headerText="Título" sortBy="#{p.titulo}">
                         <h:outputText value="#{p.titulo}"/>
                     </p:column>
                     <p:column headerText="Área">
                         <h:outputText value="#{p.area}"/>
                     </p:column>
-                    <p:column headerText="Cupos totales">
+                    <p:column headerText="Cupos totales" styleClass="col-centro">
                         <h:outputText value="#{p.cuposTotales}"/>
                     </p:column>
-                    <p:column headerText="Cupos disponibles">
+                    <p:column headerText="Cupos disponibles" styleClass="col-centro">
                         <h:outputText value="#{p.cuposDisponibles}"/>
                     </p:column>
-                    <p:column headerText="Estado">
+                    <p:column headerText="Estado" styleClass="col-fija">
                         <h:outputText value="#{p.estado}"/>
                     </p:column>
-                    <p:column headerText="">
+                    <p:column headerText="" styleClass="col-acciones">
                         <p:commandButton value="Editar"
                                          icon="pi pi-pencil"
                                          actionListener="#{admMisProyectos.prepararEdicion(p)}"
@@ -56,89 +57,110 @@
             <h:form id="formDialog">
                 <p:dialog header="#{admMisProyectos.modoEdicion ? 'Editar proyecto' : 'Nuevo proyecto'}"
                           widgetVar="dlgProyecto"
-                          modal="true" resizable="false" width="600">
-                    <p:panelGrid columns="2" style="width:100%">
-                        <p:outputLabel for="titulo" value="Título"/>
-                        <p:inputText id="titulo" label="Título"
-                                     value="#{admMisProyectos.proyectoSeleccionado.titulo}"
-                                     required="true" requiredMessage="El título es obligatorio."
-                                     maxlength="250" style="width:100%">
-                            <f:validator validatorId="textoNoVacio"/>
-                            <f:validateLength maximum="250"/>
-                        </p:inputText>
+                          modal="true" resizable="false" width="620"
+                          styleClass="dialogo-formulario">
 
-                        <p:outputLabel for="descripcion" value="Descripción"/>
-                        <p:inputTextarea id="descripcion" label="Descripción"
-                                         value="#{admMisProyectos.proyectoSeleccionado.descripcion}"
-                                         required="true" requiredMessage="La descripción es obligatoria."
-                                         rows="3" style="width:100%">
-                            <f:validator validatorId="textoNoVacio"/>
-                        </p:inputTextarea>
+                    <!-- Etiqueta arriba de cada campo; los campos cortos van de dos en dos -->
+                    <div class="form-dos-col">
+                        <div class="campo campo-completo">
+                            <p:outputLabel for="titulo" value="Título"/>
+                            <p:inputText id="titulo" label="Título"
+                                         value="#{admMisProyectos.proyectoSeleccionado.titulo}"
+                                         required="true" requiredMessage="El título es obligatorio."
+                                         maxlength="250">
+                                <f:validator validatorId="textoNoVacio"/>
+                                <f:validateLength maximum="250"/>
+                            </p:inputText>
+                        </div>
 
-                        <p:outputLabel for="objetivos" value="Objetivos"/>
-                        <p:inputTextarea id="objetivos" label="Objetivos"
-                                         value="#{admMisProyectos.proyectoSeleccionado.objetivos}"
-                                         required="true" requiredMessage="Los objetivos son obligatorios."
-                                         rows="3" style="width:100%">
-                            <f:validator validatorId="textoNoVacio"/>
-                        </p:inputTextarea>
+                        <div class="campo campo-completo">
+                            <p:outputLabel for="descripcion" value="Descripción"/>
+                            <p:inputTextarea id="descripcion" label="Descripción"
+                                             value="#{admMisProyectos.proyectoSeleccionado.descripcion}"
+                                             required="true" requiredMessage="La descripción es obligatoria."
+                                             rows="3" autoResize="false">
+                                <f:validator validatorId="textoNoVacio"/>
+                            </p:inputTextarea>
+                        </div>
 
-                        <p:outputLabel for="perfil" value="Perfil requerido"/>
-                        <p:inputText id="perfil" label="Perfil requerido"
-                                     value="#{admMisProyectos.proyectoSeleccionado.perfilRequerido}"
-                                     required="true" requiredMessage="El perfil es obligatorio."
-                                     maxlength="200" style="width:100%">
-                            <f:validator validatorId="textoNoVacio"/>
-                            <f:validateLength maximum="200"/>
-                        </p:inputText>
+                        <div class="campo campo-completo">
+                            <p:outputLabel for="objetivos" value="Objetivos"/>
+                            <p:inputTextarea id="objetivos" label="Objetivos"
+                                             value="#{admMisProyectos.proyectoSeleccionado.objetivos}"
+                                             required="true" requiredMessage="Los objetivos son obligatorios."
+                                             rows="3" autoResize="false">
+                                <f:validator validatorId="textoNoVacio"/>
+                            </p:inputTextarea>
+                        </div>
 
-                        <p:outputLabel for="area" value="Área"/>
-                        <p:inputText id="area" label="Área"
-                                     value="#{admMisProyectos.proyectoSeleccionado.area}"
-                                     required="true" requiredMessage="El área es obligatoria."
-                                     maxlength="100" style="width:100%">
-                            <f:validator validatorId="textoNoVacio"/>
-                            <f:validateLength maximum="100"/>
-                        </p:inputText>
+                        <div class="campo">
+                            <p:outputLabel for="perfil" value="Perfil requerido"/>
+                            <p:inputText id="perfil" label="Perfil requerido"
+                                         value="#{admMisProyectos.proyectoSeleccionado.perfilRequerido}"
+                                         required="true" requiredMessage="El perfil es obligatorio."
+                                         maxlength="200">
+                                <f:validator validatorId="textoNoVacio"/>
+                                <f:validateLength maximum="200"/>
+                            </p:inputText>
+                        </div>
 
-                        <p:outputLabel for="asesor" value="Asesor externo"/>
-                        <p:inputText id="asesor" label="Asesor externo"
-                                     value="#{admMisProyectos.proyectoSeleccionado.asesorExterno}"
-                                     required="true" requiredMessage="El nombre del asesor es obligatorio."
-                                     maxlength="150" style="width:100%">
-                            <f:validator validatorId="textoNoVacio"/>
-                            <f:validateLength maximum="150"/>
-                        </p:inputText>
+                        <div class="campo">
+                            <p:outputLabel for="area" value="Área"/>
+                            <p:inputText id="area" label="Área"
+                                         value="#{admMisProyectos.proyectoSeleccionado.area}"
+                                         required="true" requiredMessage="El área es obligatoria."
+                                         maxlength="100">
+                                <f:validator validatorId="textoNoVacio"/>
+                                <f:validateLength maximum="100"/>
+                            </p:inputText>
+                        </div>
 
-                        <p:outputLabel for="correoAsesor" value="Correo del asesor"/>
-                        <p:inputText id="correoAsesor" label="Correo del asesor"
-                                     value="#{admMisProyectos.proyectoSeleccionado.correoAsesorExterno}"
-                                     required="true" requiredMessage="El correo del asesor es obligatorio."
-                                     maxlength="150" style="width:100%">
-                            <f:validator validatorId="correoValidator"/>
-                            <f:validateLength maximum="150"/>
-                        </p:inputText>
+                        <div class="campo">
+                            <p:outputLabel for="asesor" value="Asesor externo"/>
+                            <p:inputText id="asesor" label="Asesor externo"
+                                         value="#{admMisProyectos.proyectoSeleccionado.asesorExterno}"
+                                         required="true" requiredMessage="El nombre del asesor es obligatorio."
+                                         maxlength="150">
+                                <f:validator validatorId="textoNoVacio"/>
+                                <f:validateLength maximum="150"/>
+                            </p:inputText>
+                        </div>
 
-                        <p:outputLabel for="cupos" value="Cupos totales"/>
-                        <p:inputText id="cupos" label="Cupos totales"
-                                     value="#{admMisProyectos.proyectoSeleccionado.cuposTotales}"
-                                     required="true" requiredMessage="Los cupos son obligatorios."
-                                     converterMessage="Los cupos deben ser un número entero."
-                                     validatorMessage="Los cupos deben estar entre 1 y 99.">
-                            <f:validateLongRange minimum="1" maximum="99"/>
-                        </p:inputText>
-                    </p:panelGrid>
+                        <div class="campo">
+                            <p:outputLabel for="correoAsesor" value="Correo del asesor"/>
+                            <p:inputText id="correoAsesor" label="Correo del asesor"
+                                         value="#{admMisProyectos.proyectoSeleccionado.correoAsesorExterno}"
+                                         required="true" requiredMessage="El correo del asesor es obligatorio."
+                                         maxlength="150">
+                                <f:validator validatorId="correoValidator"/>
+                                <f:validateLength maximum="150"/>
+                            </p:inputText>
+                        </div>
 
-                    <p:separator/>
-                    <p:commandButton value="Guardar"
-                                     action="#{admMisProyectos.guardar}"
-                                     update="formDialog :formTabla :mensajes"
-                                     oncomplete="if(!args.validationFailed) PF('dlgProyecto').hide()"/>
-                    <p:commandButton value="Cancelar"
-                                     onclick="PF('dlgProyecto').hide()"
-                                     type="button"
-                                     styleClass="ui-button-secondary"
-                                     style="margin-left:8px"/>
+                        <div class="campo">
+                            <p:outputLabel for="cupos" value="Cupos totales"/>
+                            <p:inputText id="cupos" label="Cupos totales"
+                                         value="#{admMisProyectos.proyectoSeleccionado.cuposTotales}"
+                                         required="true" requiredMessage="Los cupos son obligatorios."
+                                         converterMessage="Los cupos deben ser un número entero."
+                                         validatorMessage="Los cupos deben estar entre 1 y 99."
+                                         style="width:120px">
+                                <f:validateLongRange minimum="1" maximum="99"/>
+                            </p:inputText>
+                        </div>
+                    </div>
+
+                    <!-- Pie fijo: los botones siempre visibles aunque el contenido se desplace -->
+                    <f:facet name="footer">
+                        <p:commandButton value="Cancelar"
+                                         onclick="PF('dlgProyecto').hide()"
+                                         type="button"
+                                         styleClass="ui-button-secondary"/>
+                        <p:commandButton value="Guardar"
+                                         action="#{admMisProyectos.guardar}"
+                                         update="formDialog :formTabla :mensajes"
+                                         oncomplete="if(!args.validationFailed) PF('dlgProyecto').hide()"/>
+                    </f:facet>
                 </p:dialog>
             </h:form>
 
