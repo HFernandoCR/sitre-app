@@ -3,6 +3,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
       xmlns:p="http://primefaces.org/ui">
     <ui:composition template="/Plantillas/plantilla.xhtml">
 
@@ -17,7 +18,9 @@
                         <p:outputLabel for="correo" value="Correo:"/>
                         <p:inputText id="correo" value="#{admSesion.correo}"
                                      required="true" requiredMessage="El correo es obligatorio."
-                                     label="Correo"/>
+                                     label="Correo">
+                            <f:validator validatorId="textoNoVacio"/>
+                        </p:inputText>
                         <p:outputLabel for="contrasena" value="Contraseña:"/>
                         <p:password id="contrasena" value="#{admSesion.contrasena}"
                                     required="true" requiredMessage="La contraseña es obligatoria."
