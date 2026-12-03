@@ -12,6 +12,11 @@
         <title><ui:insert name="titulo">SITRE</ui:insert></title>
         <link rel="stylesheet" type="text/css"
               href="#{request.contextPath}/source/cssLayout.css"/>
+        <!-- Ajustes de espaciado y alineación; "last" lo escribe al final del head -->
+        <f:facet name="last">
+            <link rel="stylesheet" type="text/css"
+                  href="#{request.contextPath}/source/ajustes.css"/>
+        </f:facet>
     </h:head>
     <h:body>
         <div class="top">

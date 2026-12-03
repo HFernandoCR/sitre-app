@@ -18,7 +18,7 @@
         <ui:define name="contenido">
             <h:form id="formElegibilidad">
                 <h2>Validar elegibilidad</h2>
-                <p>
+                <p class="descripcion">
                     Mínimo de créditos del periodo vigente:
                     <h:outputText value="#{admElegibilidad.minimo} %"
                                   rendered="#{admElegibilidad.minimo != null}"
@@ -28,8 +28,8 @@
                                   style="font-weight:bold;color:#a94442"/>
                 </p>
 
-                <h:panelGroup layout="block" style="margin-bottom:12px">
-                    <h:outputLabel for="filtro" value="Estatus: "/>
+                <h:panelGroup layout="block" styleClass="barra-filtros">
+                    <h:outputLabel for="filtro" value="Estatus:"/>
                     <p:selectOneMenu id="filtro" value="#{admElegibilidad.filtroEstatus}">
                         <p:ajax listener="#{admElegibilidad.filtrar}" update="tablaEstudiantes"/>
                         <f:selectItem itemLabel="Todos" itemValue=""/>
@@ -41,17 +41,17 @@
                     <p:commandButton value="Validar pendientes"
                                      icon="pi pi-check-circle"
                                      actionListener="#{admElegibilidad.validarPendientes}"
-                                     update="formElegibilidad :mensajes"
-                                     style="margin-left:12px"/>
+                                     update="formElegibilidad :mensajes"/>
                 </h:panelGroup>
 
                 <p:dataTable id="tablaEstudiantes"
                              value="#{admElegibilidad.estudiantes}" var="est"
                              paginator="true" rows="10"
+                             paginatorAlwaysVisible="false" paginatorPosition="bottom"
                              style="width:100%"
                              emptyMessage="No hay estudiantes con ese estatus.">
 
-                    <p:column headerText="Número de control">
+                    <p:column headerText="Número de control" styleClass="col-fija">
                         <h:outputText value="#{est.numeroControl}"/>
                     </p:column>
 
@@ -59,22 +59,22 @@
                         <h:outputText value="#{est.nombre}"/>
                     </p:column>
 
-                    <p:column headerText="Créditos">
+                    <p:column headerText="Créditos" styleClass="col-centro">
                         <h:outputText value="#{est.porcentajeCreditos} %"/>
                     </p:column>
 
-                    <p:column headerText="Mínimo">
+                    <p:column headerText="Mínimo" styleClass="col-centro">
                         <h:outputText value="#{admElegibilidad.minimo} %"
                                       rendered="#{admElegibilidad.minimo != null}"/>
                         <h:outputText value="—" rendered="#{admElegibilidad.minimo == null}"/>
                     </p:column>
 
-                    <p:column headerText="Estatus">
+                    <p:column headerText="Estatus" styleClass="col-fija">
                         <h:outputText value="#{est.estatusElegibilidad}"
                                       style="#{admElegibilidad.getEstiloEstatus(est.estatusElegibilidad)}"/>
                     </p:column>
 
-                    <p:column headerText="Acción">
+                    <p:column headerText="Acción" styleClass="col-acciones">
                         <p:commandButton value="Validar"
                                          icon="pi pi-check"
                                          rendered="#{admElegibilidad.esPendiente(est)}"

@@ -18,13 +18,13 @@
         <ui:define name="contenido">
             <h:form id="formPeriodo">
                 <h2>Periodo de residencia</h2>
-                <p>
+                <p class="descripcion">
                     Elige el periodo y las fechas de la residencia. Al guardar, el periodo
                     queda como el único vigente. La duración debe ser de 4 a 6 meses
                     (numeral 12.4.1.2 del TecNM).
                 </p>
 
-                <h:panelGrid columns="2" cellpadding="6">
+                <h:panelGrid columns="2" styleClass="form-grid">
                     <h:outputLabel for="periodo" value="Periodo (semestre)"/>
                     <p:selectOneMenu id="periodo" value="#{admPeriodos.idPeriodo}">
                         <p:ajax listener="#{admPeriodos.cambiarPeriodo}"

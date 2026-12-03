@@ -79,18 +79,22 @@ body {
     margin-bottom: 10px;
 }
 
-table {
+/* Antes estas reglas aplicaban a TODA tabla (incluidas p:dataTable, p:panelGrid,
+   h:panelGrid y el calendario de p:datePicker) y rompían su distribución.
+   Ahora solo aplican a tablas HTML simples marcadas con class="tabla-simple". */
+table.tabla-simple {
     width: 100%;
     border-collapse: collapse;
 }
 
-th, td {
+table.tabla-simple th,
+table.tabla-simple td {
     text-align: left;
     padding: 5px;
     border-bottom: 1px solid #b0b0b0;
 }
 
-th {
+table.tabla-simple th {
     background-color: #3d6ea8;
     color: #ffffff;
 }
