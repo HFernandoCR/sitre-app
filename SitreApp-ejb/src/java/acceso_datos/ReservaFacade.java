@@ -97,4 +97,15 @@ public class ReservaFacade extends AbstractFacade<Reserva> {
             .setParameter("per", periodo)
             .getSingleResult();
     }
+
+    // Reservas CONFIRMADAS de un proyecto en un periodo, ordenadas por numero de control.
+    public List<Reserva> buscarConfirmadasPorProyecto(Proyecto proyecto, PeriodoResidencia periodo) {
+        return em.createQuery(
+            "SELECT r FROM Reserva r WHERE r.idProyecto = :p AND r.idPeriodo = :per"
+            + " AND r.estatus = 'CONFIRMADA' ORDER BY r.idEstudiante.numeroControl",
+            Reserva.class)
+            .setParameter("p", proyecto)
+            .setParameter("per", periodo)
+            .getResultList();
+    }
 }

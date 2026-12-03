@@ -8,6 +8,7 @@ import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import modelo.Docente;
+import java.util.List;
 
 /**
  *
@@ -27,5 +28,9 @@ public class DocenteFacade extends AbstractFacade<Docente> {
     public DocenteFacade() {
         super(Docente.class);
     }
-    
+
+    public List<Docente> buscarTodos() {
+        return em.createQuery("SELECT d FROM Docente d ORDER BY d.nombre, d.idUsuario", Docente.class)
+            .getResultList();
+    }
 }

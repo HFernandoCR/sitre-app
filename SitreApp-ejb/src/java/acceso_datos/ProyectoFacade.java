@@ -11,6 +11,7 @@ import javax.persistence.LockModeType;
 import javax.persistence.PersistenceContext;
 import modelo.Organizacion;
 import modelo.Proyecto;
+import modelo.PeriodoResidencia;
 
 @Stateless
 public class ProyectoFacade extends AbstractFacade<Proyecto> {
@@ -72,6 +73,17 @@ public class ProyectoFacade extends AbstractFacade<Proyecto> {
             "SELECT p FROM Proyecto p WHERE p.estado IN ('DISPONIBLE','RESERVADO')"
             + " AND p.cuposDisponibles > 0 ORDER BY p.titulo",
             Proyecto.class)
+            .getResultList();
+    }
+
+    // HU-08: proyectos con al menos una reserva CONFIRMADA de un estudiante APROBADO en el periodo.
+    public List<Proyecto> buscarConReservaConfirmadaDeAprobado(PeriodoResidencia periodo) {
+        return em.createQuery(
+            "SELECT p FROM Proyecto p WHERE EXISTS (SELECT r FROM Reserva r"
+            + " WHERE r.idProyecto = p AND r.idPeriodo = :per AND r.estatus = 'CONFIRMADA'"
+            + " AND r.idEstudiante.estatusElegibilidad = 'APROBADO') ORDER BY p.titulo, p.idProyecto",
+            Proyecto.class)
+            .setParameter("per", periodo)
             .getResultList();
     }
 }
