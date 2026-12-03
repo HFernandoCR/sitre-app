@@ -380,4 +380,86 @@ public class ReglasTest {
         assertArchivoRechazado("pesado.exe", Constantes.TAMANO_MAXIMO_ARCHIVO + 1,
             "Solo se permiten archivos .pdf, .doc o .docx.");
     }
+
+    // 2026-12-07 es lunes.
+    private static java.time.LocalDate dia(int diaDelMes) {
+        return java.time.LocalDate.of(2026, 12, diaDelMes);
+    }
+
+    @Test
+    public void diasHabilesDeLunesAViernesSonCuatro() {
+        assertEquals(4, Reglas.diasHabiles(dia(7), dia(11)));
+    }
+
+    @Test
+    public void diasHabilesNoCuentanElDiaDeInicio() {
+        assertEquals(0, Reglas.diasHabiles(dia(7), dia(7)));
+        assertEquals(1, Reglas.diasHabiles(dia(7), dia(8)));
+    }
+
+    @Test
+    public void diasHabilesSaltanElFinDeSemana() {
+        // viernes 11 a lunes 14: solo cuenta el lunes
+        assertEquals(1, Reglas.diasHabiles(dia(11), dia(14)));
+        // sábado 12 a domingo 13: ninguno
+        assertEquals(0, Reglas.diasHabiles(dia(12), dia(13)));
+        // sábado 12 a lunes 14: cuenta el lunes
+        assertEquals(1, Reglas.diasHabiles(dia(12), dia(14)));
+    }
+
+    @Test
+    public void diasHabilesDeDosSemanasSonDiez() {
+        // lunes 7 a lunes 21: martes a viernes (4) + lunes a viernes (5) + lunes (1)
+        assertEquals(10, Reglas.diasHabiles(dia(7), dia(21)));
+    }
+
+    @Test
+    public void diasHabilesConHastaAnteriorADesdeSonCero() {
+        assertEquals(0, Reglas.diasHabiles(dia(14), dia(7)));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void diasHabilesRechazaDesdeNulo() {
+        Reglas.diasHabiles(null, dia(7));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void diasHabilesRechazaHastaNulo() {
+        Reglas.diasHabiles(dia(7), null);
+    }
+
+    @Test
+    public void semaforoVerdeHastaLaMitadDelPlazo() {
+        assertEquals(Constantes.SEMAFORO_VERDE, Reglas.semaforo(0, 10));
+        assertEquals(Constantes.SEMAFORO_VERDE, Reglas.semaforo(5, 10));
+    }
+
+    @Test
+    public void semaforoAmarilloDespuesDeLaMitadYHastaElPlazo() {
+        assertEquals(Constantes.SEMAFORO_AMARILLO, Reglas.semaforo(6, 10));
+        assertEquals(Constantes.SEMAFORO_AMARILLO, Reglas.semaforo(10, 10));
+    }
+
+    @Test
+    public void semaforoRojoCuandoSeExcedeElPlazo() {
+        assertEquals(Constantes.SEMAFORO_ROJO, Reglas.semaforo(11, 10));
+        assertEquals(Constantes.SEMAFORO_ROJO, Reglas.semaforo(30, 10));
+    }
+
+    @Test
+    public void semaforoConPlazoImparUsaElLimiteExactoDelCincuentaPorCiento() {
+        // plazo 5: la mitad es 2.5, así que 2 días es verde y 3 amarillo
+        assertEquals(Constantes.SEMAFORO_VERDE, Reglas.semaforo(2, 5));
+        assertEquals(Constantes.SEMAFORO_AMARILLO, Reglas.semaforo(3, 5));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void semaforoRechazaPlazoCero() {
+        Reglas.semaforo(1, 0);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void semaforoRechazaDiasNegativos() {
+        Reglas.semaforo(-1, 10);
+    }
 }

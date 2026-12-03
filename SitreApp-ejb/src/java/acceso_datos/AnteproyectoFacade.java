@@ -10,6 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import modelo.Anteproyecto;
 import modelo.AsignacionDocente;
+import modelo.Docente;
 import modelo.Estudiante;
 import modelo.Proyecto;
 
@@ -57,6 +58,19 @@ public class AnteproyectoFacade extends AbstractFacade<Anteproyecto> {
             "SELECT a FROM Anteproyecto a WHERE a.idEstudiante = :e"
             + " ORDER BY a.fechaEnvio DESC, a.version DESC", Anteproyecto.class)
             .setParameter("e", estudiante)
+            .getResultList();
+    }
+
+    // HU-10: ultima version de cada estudiante en las asignaciones activas del docente,
+    // la enviada hace mas tiempo primero.
+    public List<Anteproyecto> buscarPendientesDeRevisor(Docente docente) {
+        return em.createQuery(
+            "SELECT a FROM Anteproyecto a WHERE a.idAsignacion.idDocente = :d"
+            + " AND a.idAsignacion.activa = true"
+            + " AND a.version = (SELECT MAX(b.version) FROM Anteproyecto b"
+            + " WHERE b.idEstudiante = a.idEstudiante AND b.idProyecto = a.idProyecto)"
+            + " ORDER BY a.fechaEnvio, a.idAnteproyecto", Anteproyecto.class)
+            .setParameter("d", docente)
             .getResultList();
     }
 }
