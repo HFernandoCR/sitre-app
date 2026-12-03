@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+    <ui:composition template="/Plantillas/plantilla.xhtml">
+
+        <ui:define name="metadata">
+            <f:metadata>
+                <f:viewAction action="#{admSesion.verificarRol('DOCENTE')}"/>
+            </f:metadata>
+        </ui:define>
+
+        <ui:define name="titulo">SITRE - Revisión de anteproyectos</ui:define>
+
+        <ui:define name="contenido">
+            <h:form id="formRevision">
+                <h2>Revisión de anteproyectos</h2>
+                <p>
+                    Última versión enviada por cada estudiante de los proyectos que revisas. Los días
+                    hábiles se cuentan desde el envío hasta hoy, o hasta el dictamen si ya lo diste.
+                </p>
+
+                <p:dataTable id="tabla"
+                             value="#{admRevision.filas}" var="fila"
+                             paginator="true" rows="10" paginatorAlwaysVisible="false"
+                             style="width:100%" tableStyle="table-layout:auto"
+                             emptyMessage="No tienes anteproyectos asignados para revisar.">
+
+                    <p:column headerText="Estudiante">
+                        <h:outputText value="#{fila.numeroControl} - #{fila.nombreEstudiante}"/>
+                    </p:column>
+
+                    <p:column headerText="Proyecto">
+                        <h:outputText value="#{fila.tituloProyecto}"/>
+                    </p:column>
+
+                    <p:column headerText="Versión">
+                        <h:outputText value="#{fila.anteproyecto.version}"/>
+                    </p:column>
+
+                    <p:column headerText="Fecha de envío">
+                        <h:outputText value="#{fila.anteproyecto.fechaEnvio}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" timeZone="America/Mexico_City"/>
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="Días hábiles">
+                        <h:outputText value="#{fila.diasHabiles} de #{fila.plazo}"/>
+                    </p:column>
+
+                    <p:column headerText="Semáforo">
+                        <h:outputText value="#{fila.semaforo}"
+                                      style="#{admRevision.estiloSemaforo(fila.semaforo)}"/>
+                    </p:column>
+
+                    <p:column headerText="Estatus">
+                        <h:outputText value="#{fila.anteproyecto.estatus}"
+                                      style="#{admRevision.estiloEstatus(fila.anteproyecto.estatus)}"/>
+                    </p:column>
+
+                    <p:column headerText="Comentarios">
+                        <h:outputText value="#{fila.anteproyecto.comentarios}"/>
+                    </p:column>
+
+                    <p:column headerText="Acciones">
+                        <!-- Abrir: el EJB pasa ENVIADO a EN_REVISION y p:fileDownload entrega el archivo -->
+                        <p:commandButton value="Abrir" icon="pi pi-download" ajax="false"
+                                         actionListener="#{admRevision.abrir(fila)}"
+                                         onclick="PrimeFaces.monitorDownload(null, function() { recargarTabla(); });">
+                            <p:fileDownload value="#{admRevision.archivo}"/>
+                        </p:commandButton>
+
+                        <p:commandButton value="Dictaminar" icon="pi pi-check-square"
+                                         style="margin-left:8px"
+                                         rendered="#{fila.puedeDictaminar}"
+                                         actionListener="#{admRevision.prepararDictamen(fila)}"
+                                         update=":formDictamen"
+                                         oncomplete="PF('dlgDictamen').show()"/>
+                    </p:column>
+                </p:dataTable>
+
+                <!-- Cuando termina la descarga se refresca la tabla para ver el nuevo estatus -->
+                <p:remoteCommand name="recargarTabla"
+                                 actionListener="#{admRevision.recargar}"
+                                 update="tabla :mensajes"/>
+            </h:form>
+
+            <p:dialog header="Dictaminar anteproyecto" widgetVar="dlgDictamen"
+                      modal="true" closable="true" width="520">
+                <h:form id="formDictamen">
+                    <p>
+                        <h:outputText value="#{admRevision.filaActual.numeroControl} - #{admRevision.filaActual.nombreEstudiante}"
+                                      style="font-weight:bold"/>
+                        <br/>
+                        <h:outputText value="#{admRevision.filaActual.tituloProyecto} (versión #{admRevision.filaActual.anteproyecto.version})"/>
+                    </p>
+
+                    <p:selectOneRadio id="resultado" value="#{admRevision.resultado}">
+                        <f:selectItem itemLabel="Aprobado" itemValue="APROBADO"/>
+                        <f:selectItem itemLabel="Requiere cambios" itemValue="CON_COMENTARIOS"/>
+                    </p:selectOneRadio>
+
+                    <p style="margin-top:12px">
+                        Comentarios para el estudiante (obligatorios si requiere cambios):
+                    </p>
+                    <p:inputTextarea id="comentarios" value="#{admRevision.comentarios}"
+                                     rows="6" cols="55" autoResize="false"/>
+
+                    <div style="margin-top:16px">
+                        <p:commandButton value="Guardar dictamen" icon="pi pi-check"
+                                         actionListener="#{admRevision.guardarDictamen}"
+                                         update=":formRevision:tabla :mensajes"
+                                         oncomplete="if (args &amp;&amp; args.guardado) PF('dlgDictamen').hide()"/>
+                        <p:commandButton value="Cancelar" type="button"
+                                         styleClass="ui-button-secondary" style="margin-left:8px"
+                                         onclick="PF('dlgDictamen').hide()"/>
+                    </div>
+                </h:form>
+            </p:dialog>
+        </ui:define>
+
+    </ui:composition>
+</html>

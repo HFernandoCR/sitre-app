@@ -49,7 +49,7 @@
                 <!-- Sprint 2 - HU-10 (DOCENTE, revisor preliminar): cambiar rendered a #{admSesion.esRol('DOCENTE')} al crear Vista/revisionAnteproyectos.xhtml -->
                 <h:link value="Revisión de anteproyectos"
                         outcome="/Vista/revisionAnteproyectos"
-                        rendered="false"/>
+                        rendered="#{admSesion.esRol('DOCENTE')}"/>
             </nav>
             <ui:fragment rendered="#{admSesion.usuario != null}">
                 <span class="usuario-info">
