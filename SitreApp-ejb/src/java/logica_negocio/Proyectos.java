@@ -6,7 +6,6 @@ import acceso_datos.VersionProyectoFacade;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Pattern;
 import javax.ejb.EJB;
 import javax.ejb.LocalBean;
 import javax.ejb.Stateless;
@@ -18,9 +17,6 @@ import modelo.VersionProyectoPK;
 @Stateless
 @LocalBean
 public class Proyectos {
-
-    private static final Pattern PATRON_CORREO =
-            Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     @EJB private ProyectoFacade proyectoF;
     @EJB private ReservaFacade reservaF;
@@ -122,13 +118,19 @@ public class Proyectos {
         validarTexto(p.getArea(), "El área es obligatoria.");
         validarTexto(p.getAsesorExterno(), "El nombre del asesor externo es obligatorio.");
         validarTexto(p.getCorreoAsesorExterno(), "El correo del asesor externo es obligatorio.");
-        if (!PATRON_CORREO.matcher(p.getCorreoAsesorExterno().trim()).matches()) {
+        if (!Reglas.esCorreoValido(p.getCorreoAsesorExterno())) {
             throw new ReglaNegocioException(
                 "El correo del asesor externo no tiene un formato válido.");
         }
-        if (p.getCuposTotales() < 1) {
-            throw new ReglaNegocioException("Los cupos totales deben ser al menos 1.");
-        }
+        Reglas.validarCupos((int) p.getCuposTotales());
+        // Ya validado: se guardan los textos sin espacios sobrantes
+        p.setTitulo(p.getTitulo().trim());
+        p.setDescripcion(p.getDescripcion().trim());
+        p.setObjetivos(p.getObjetivos().trim());
+        p.setPerfilRequerido(p.getPerfilRequerido().trim());
+        p.setArea(p.getArea().trim());
+        p.setAsesorExterno(p.getAsesorExterno().trim());
+        p.setCorreoAsesorExterno(p.getCorreoAsesorExterno().trim());
     }
 
     private void validarTexto(String valor, String mensaje) throws ReglaNegocioException {
