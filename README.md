@@ -176,7 +176,7 @@ Solo para pruebas locales. No las uses en un entorno real.
 | estudiante1@sitre.test (y siguientes) | ESTUDIANTE | est123 |
 | empresa1@sitre.test, empresa2@sitre.test | ORGANIZACION | empresa123 |
 
-Todos los docentes, estudiantes y organizaciones comparten la contraseña de su rol. Contraseña de pruebas de la base de datos (usuario `sitre_app`): `admin12`.
+Todos los docentes, estudiantes y organizaciones comparten la contraseña de su rol. En esta etapa de desarrollo las contraseñas se guardan en texto plano en la columna `contrasena_hash`; antes de un despliegue real deben almacenarse con un hash (por ejemplo, bcrypt). Contraseña de pruebas de la base de datos (usuario `sitre_app`): `admin12`.
 
 ## Estructura
 
